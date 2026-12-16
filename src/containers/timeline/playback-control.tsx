@@ -8,7 +8,13 @@ import { getLocale } from '@/paraglide/runtime';
 
 export function PlayIcon() {
   return (
-    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+    <svg
+      aria-hidden="true"
+      width="0.75rem"
+      height="0.75rem"
+      viewBox="0 0 12 12"
+      fill="currentColor"
+    >
       <path d="M3 1.5L10 6L3 10.5V1.5Z" />
     </svg>
   );
@@ -16,7 +22,13 @@ export function PlayIcon() {
 
 export function PauseIcon() {
   return (
-    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+    <svg
+      aria-hidden="true"
+      width="0.75rem"
+      height="0.75rem"
+      viewBox="0 0 12 12"
+      fill="currentColor"
+    >
       <path d="M4.9 1.5H2.5V10.5H4.9V1.5Z" />
       <path d="M9.5 1.5H7.1V10.5H9.5V1.5Z" />
     </svg>
@@ -54,7 +66,7 @@ export function PlaybackControl() {
   return (
     <div
       data-label-obstacle
-      className="pointer-events-auto absolute right-[65px] bottom-14 hidden items-center gap-4 md:flex"
+      className="pointer-events-auto absolute right-[4.0625rem] bottom-14 hidden items-center gap-4 md:flex"
     >
       <div className="flex flex-col items-end gap-1.5 whitespace-nowrap uppercase">
         <p ref={timeRef} className="text-label text-foreground" />
@@ -66,7 +78,7 @@ export function PlaybackControl() {
         type="button"
         aria-label={isPlaying ? m.timeline_pause({}, { locale }) : m.timeline_play({}, { locale })}
         onClick={handleToggle}
-        className="flex size-[46px] shrink-0 cursor-pointer items-center justify-center rounded-pill border border-muted text-foreground transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+        className="flex size-[2.875rem] shrink-0 cursor-pointer items-center justify-center rounded-pill border border-muted text-foreground transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
       >
         {isPlaying ? <PauseIcon /> : <PlayIcon />}
       </button>

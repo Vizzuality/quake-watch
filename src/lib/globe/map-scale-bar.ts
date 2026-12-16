@@ -1,5 +1,6 @@
 import { getIntlLocale } from '@/lib/i18n/intl-locale';
 import { isPhoneViewport } from '@/lib/layout/phone';
+import { getScaledPx } from '@/lib/layout/ui-scale';
 
 export const SCALE_BAR_MAX_PX = 140;
 const PHONE_SCALE_BAR_MAX_PX = 96;
@@ -14,7 +15,7 @@ export type ScaleBar = { km: number; widthPx: number };
 export type ScaleBarLabels = { start: string; mid: string | null; end: string };
 
 export function getScaleBarMaxPx(width: number, height: number): number {
-  return isPhoneViewport(width, height) ? PHONE_SCALE_BAR_MAX_PX : SCALE_BAR_MAX_PX;
+  return getScaledPx(isPhoneViewport(width, height) ? PHONE_SCALE_BAR_MAX_PX : SCALE_BAR_MAX_PX);
 }
 
 export function getScaleBar(kmPerPx: number, maxWidthPx = SCALE_BAR_MAX_PX): ScaleBar | null {
@@ -38,6 +39,6 @@ export function getScaleBarLabels({ km, widthPx }: ScaleBar, locale: string): Sc
     unit,
     maximumFractionDigits: 2,
   }).format(km * factor);
-  const mid = widthPx > SCALE_BAR_MID_MIN_PX ? number.format((km * factor) / 2) : null;
+  const mid = widthPx > getScaledPx(SCALE_BAR_MID_MIN_PX) ? number.format((km * factor) / 2) : null;
   return { start: number.format(0), mid, end };
 }

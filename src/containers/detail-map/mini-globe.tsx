@@ -6,6 +6,7 @@ import { GLOBE_DOT_COUNT } from '@/lib/globe/look';
 import { MINI_GLOBE_LOOK, getMiniGlobeDots } from '@/lib/globe/map-locator';
 import { getFibonacciPoints } from '@/lib/globe/sphere';
 import { getPhoneDetailOverlayStyle } from '@/lib/layout/phone-detail';
+import { getRem, getUiScale } from '@/lib/layout/ui-scale';
 
 const MINI_GLOBE_COLORS = {
   disc: 'rgba(24, 26, 54, 0.92)',
@@ -32,7 +33,7 @@ function getDotColor(isLand: boolean): string {
 function drawMiniGlobe(canvas: HTMLCanvasElement, latitude: number, longitude: number) {
   const context = canvas.getContext('2d');
   if (!context) return;
-  const ratio = window.devicePixelRatio || 1;
+  const ratio = (window.devicePixelRatio || 1) * getUiScale();
   const { radiusPx } = MINI_GLOBE_LOOK;
   canvas.width = SIZE_PX * ratio;
   canvas.height = SIZE_PX * ratio;
@@ -71,18 +72,25 @@ export function MiniGlobe({ latitude, longitude, rectRef }: MiniGlobeProps) {
 
   useEffect(() => {
     if (canvasRef.current) drawMiniGlobe(canvasRef.current, latitude, longitude);
-  }, [latitude, longitude]);
+  }, [latitude, longitude, layout]);
 
   return (
     <div
       data-testid="mini-globe"
       data-label-obstacle
-      className="pointer-events-none absolute top-(--mini-globe-top) right-(--mini-globe-right) scale-(--mini-globe-scale) md:top-auto md:right-[54px] md:bottom-[302px] md:scale-none short:right-[calc(var(--mini-globe-right)+320px)]"
-      style={{ width: SIZE_PX, height: SIZE_PX, ...getPhoneDetailOverlayStyle(layout) }}
+      className="pointer-events-none absolute top-(--mini-globe-top) right-(--mini-globe-right) scale-(--mini-globe-scale) md:top-auto md:right-[3.375rem] md:bottom-[18.875rem] md:scale-none short:right-[calc(var(--mini-globe-right)+20rem)]"
+      style={{
+        width: getRem(SIZE_PX),
+        height: getRem(SIZE_PX),
+        ...getPhoneDetailOverlayStyle(layout),
+      }}
       aria-hidden="true"
     >
       <canvas ref={canvasRef} className="absolute inset-0 size-full" />
-      <svg className="absolute inset-0 size-full overflow-visible">
+      <svg
+        viewBox={`0 0 ${SIZE_PX} ${SIZE_PX}`}
+        className="absolute inset-0 size-full overflow-visible"
+      >
         <g transform={`translate(${CENTRE_PX} ${CENTRE_PX})`}>
           <rect ref={rectRef} fill="none" stroke="#fff" strokeOpacity={0.85} strokeWidth={1} />
           <circle r={QUAKE_DOT_PX} className="fill-accent" />

@@ -16,7 +16,7 @@ function MapIcon() {
       viewBox="0 0 16 16"
       fill="none"
       stroke="currentColor"
-      className="size-3.5 max-[359px]:hidden"
+      className="size-3.5 max-[22.4375rem]:hidden"
     >
       <path
         d="M2 3.6 6 2l4 1.6L14 2v10.4L10 14l-4-1.6L2 14Z M6 2v10.4 M10 3.6V14"
@@ -33,7 +33,7 @@ function StackIcon() {
       viewBox="0 0 16 16"
       fill="none"
       stroke="currentColor"
-      className="size-3.5 max-[359px]:hidden"
+      className="size-3.5 max-[22.4375rem]:hidden"
     >
       <path
         d="M8 2 14 5.3 8 8.6 2 5.3Z M2 8.2l6 3.3 6-3.3 M2 11.1l6 3.3 6-3.3"
@@ -71,7 +71,7 @@ export function ViewToggle() {
     <fieldset
       data-testid="view-toggle"
       data-label-obstacle
-      className="pointer-events-auto absolute top-24 right-4 flex h-8 items-center gap-0.5 rounded-pill border border-line-control p-0.5 md:top-29 md:right-14 md:hidden md:h-control md:gap-0 md:p-[3px] lg:flex short:right-84"
+      className="pointer-events-auto absolute top-24 right-4 flex h-8 items-center gap-0.5 rounded-pill border border-line-control p-0.5 md:top-29 md:right-14 md:hidden md:h-control md:gap-0 md:p-[0.1875rem] lg:flex short:right-84"
     >
       <legend className="sr-only">{m.section_view_label()}</legend>
       {DETAIL_VIEWS.map((option) => {
@@ -79,7 +79,7 @@ export function ViewToggle() {
         return (
           <label
             key={option}
-            className={`relative flex h-full cursor-pointer items-center gap-1.5 rounded-pill px-2.5 text-button uppercase before:absolute before:inset-x-0 before:-inset-y-[9px] md:static md:px-3 md:before:hidden ${getSegmentClassName(isSelected)} ${getSectionRingClassName(isSelected && option === 'section')}`}
+            className={`relative flex h-full cursor-pointer items-center gap-1.5 rounded-pill px-2.5 text-button uppercase before:absolute before:inset-x-0 before:-inset-y-[0.5625rem] md:static md:px-3 md:before:hidden ${getSegmentClassName(isSelected)} ${getSectionRingClassName(isSelected && option === 'section')}`}
           >
             <input
               type="radio"

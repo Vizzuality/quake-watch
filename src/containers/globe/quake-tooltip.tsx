@@ -19,6 +19,7 @@ import type { Earthquake } from '@/lib/earthquakes/types';
 import { getKmLabel } from '@/lib/format';
 import { getGlobeFrame } from '@/lib/globe/frame';
 import { getPhoneLayout, isPhoneViewport } from '@/lib/layout/phone';
+import { getUiScale } from '@/lib/layout/ui-scale';
 import { m } from '@/paraglide/messages';
 import { type Locale, getLocale } from '@/paraglide/runtime';
 
@@ -80,19 +81,19 @@ function getTooltipTop(
   return getClampedToEdges(y - TOOLTIP_RISE_PX[variant], height, containerHeight);
 }
 
-function getPinnedRight({ width, height }: Size): number {
-  if (!isPhoneViewport(width, height)) return width;
+function getPinnedRight({ width, height }: Size, isPhone: boolean): number {
+  if (!isPhone) return width;
   return getPhoneLayout(width, height).mapWidth;
 }
 
-function getPinnedLeft(x: number, containerSize: Size): number {
+function getPinnedLeft(x: number, containerSize: Size, isPhone: boolean): number {
   const centred = x - PINNED.width / 2;
-  const right = getPinnedRight(containerSize);
+  const right = getPinnedRight(containerSize, isPhone);
   return Math.max(PINNED.edgePx, Math.min(centred, right - PINNED.edgePx - PINNED.width));
 }
 
-function getPinnedBand({ width, height }: Size): Band {
-  if (!isPhoneViewport(width, height)) {
+function getPinnedBand({ width, height }: Size, isPhone: boolean): Band {
+  if (!isPhone) {
     return { top: PINNED.edgePx, bottom: height - PINNED.edgePx };
   }
   const { headerBottom, homeMapBottom } = getPhoneLayout(width, height);
@@ -117,40 +118,47 @@ function getFallbackTop(y: number, height: number, band: Band): number {
   return band.bottom - y >= y - band.top ? band.bottom - height : band.top;
 }
 
-function getPinnedTop(y: number, height: number, containerSize: Size): number {
-  const { cy } = getGlobeFrame(containerSize.width, containerSize.height);
-  const band = getPinnedBand(containerSize);
+function getPinnedTop(y: number, height: number, globeY: number, band: Band): number {
   const below = getBelowTop(y, height, band);
   const above = getAboveTop(y, height, band);
-  const [first, second] = y < cy ? [below, above] : [above, below];
+  const [first, second] = y < globeY ? [below, above] : [above, below];
   return first ?? second ?? getFallbackTop(y, height, band);
 }
 
 function getPosition(
-  anchor: Point,
+  anchorPx: Point,
   size: Size,
   variant: QuakeTooltipVariant,
-  containerSize: Size,
+  containerPx: Size,
   isPinned: boolean,
 ): Point {
-  if (isPinned) {
+  const scale = getUiScale();
+  const x = anchorPx.x / scale;
+  const y = anchorPx.y / scale;
+  const container = { width: containerPx.width / scale, height: containerPx.height / scale };
+  if (!isPinned) {
     return {
-      x: getPinnedLeft(anchor.x, containerSize),
-      y: getPinnedTop(anchor.y, size.height, containerSize),
+      x: getTooltipLeft(x, size.width, container.width) * scale,
+      y: getTooltipTop(y, size.height, variant, container.height) * scale,
     };
   }
+  const isPhone = isPhoneViewport(containerPx.width, containerPx.height);
+  const globeY = getGlobeFrame(containerPx.width, containerPx.height).cy / scale;
   return {
-    x: getTooltipLeft(anchor.x, size.width, containerSize.width),
-    y: getTooltipTop(anchor.y, size.height, variant, containerSize.height),
+    x: getPinnedLeft(x, container, isPhone) * scale,
+    y: getPinnedTop(y, size.height, globeY, getPinnedBand(container, isPhone)) * scale,
   };
 }
 
 function getVariantClassName(variant: QuakeTooltipVariant, isPinned: boolean): string {
-  return isPinned ? 'w-[270px] gap-2 p-4' : VARIANT_CLASS_NAME[variant];
+  return isPinned ? 'w-[16.875rem] gap-2 p-4' : VARIANT_CLASS_NAME[variant];
 }
 
 function getMeasuredSize(current: Size | null, element: HTMLElement): Size | null {
-  const { width, height } = element.getBoundingClientRect();
+  const scale = getUiScale();
+  const rect = element.getBoundingClientRect();
+  const width = rect.width / scale;
+  const height = rect.height / scale;
   if (current?.width === width && current.height === height) return current;
   return { width, height };
 }
@@ -191,7 +199,7 @@ function PinnedOpenButton({ onOpen }: { onOpen: () => void }) {
         isPressedRef.current = true;
       }}
       onClick={handleClick}
-      className="-my-[13px] flex min-h-11 cursor-pointer items-center gap-1.5 self-start pt-0.5 text-label uppercase after:absolute after:inset-0"
+      className="-my-[0.8125rem] flex min-h-11 cursor-pointer items-center gap-1.5 self-start pt-0.5 text-label uppercase after:absolute after:inset-0"
     >
       {m.tooltip_open_details()}
       <ArrowRightIcon />

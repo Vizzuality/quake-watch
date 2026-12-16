@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 
 import { PHONE_ACTION_ROW_BOTTOM, type PhoneLayout } from '@/lib/layout/phone';
+import { getScaledPx } from '@/lib/layout/ui-scale';
 
 import { SECTION_FRAME } from './depth-scale';
 import { SECTION_LOOK, type SectionModel, type SlabLabel } from './section-model';
@@ -50,7 +51,10 @@ export function getPhoneSectionBand({ detailMapBottom }: PhoneLayout): {
 export function getPhoneSectionBandStyle(layout: PhoneLayout | null): CSSProperties {
   if (!layout) return {};
   const { top, height } = getPhoneSectionBand(layout);
-  return { '--section-top': `${top}px`, '--section-height': `${height}px` } as CSSProperties;
+  return {
+    '--section-top': `${getScaledPx(top)}px`,
+    '--section-height': `${getScaledPx(height)}px`,
+  } as CSSProperties;
 }
 
 export function getSectionContentTop(lines: readonly string[]): number {

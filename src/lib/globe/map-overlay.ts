@@ -1,4 +1,5 @@
-import { SIDE_SHEET_WIDTH, getPhoneLayout, isPhoneViewport } from '@/lib/layout/phone';
+import { SIDE_SHEET_WIDTH, getPhoneLayoutPx, isPhoneViewport } from '@/lib/layout/phone';
+import { getScaledPx } from '@/lib/layout/ui-scale';
 
 import { getGlobeFrame } from './frame';
 
@@ -76,17 +77,17 @@ function getEdgePadding(focus: number, size: number): [number, number] {
 }
 
 function getSideSheetPadding(isSide: boolean): number {
-  return isSide ? SIDE_SHEET_WIDTH : 0;
+  return isSide ? getScaledPx(SIDE_SHEET_WIDTH) : 0;
 }
 
 export function getDetailPadding(width: number, height: number): MapPadding {
   if (isPhoneViewport(width, height)) {
-    const { detailFocusY, isSide } = getPhoneLayout(width, height);
+    const { detailFocusY, isSide } = getPhoneLayoutPx(width, height);
     const [top, bottom] = getEdgePadding(detailFocusY, height);
     return { top, bottom, left: 0, right: getSideSheetPadding(isSide) };
   }
   const [top, bottom] = getEdgePadding((height * DETAIL_FOCUS_Y) / BOARD.height, height);
-  return { top, bottom, left: DETAIL_PANEL_RIGHT_PX, right: 0 };
+  return { top, bottom, left: getScaledPx(DETAIL_PANEL_RIGHT_PX), right: 0 };
 }
 
 function getAreaHalfSize(width: number, height: number): { x: number; y: number } {
@@ -94,27 +95,28 @@ function getAreaHalfSize(width: number, height: number): { x: number; y: number 
     const { radius } = getGlobeFrame(width, height);
     return { x: radius, y: radius };
   }
-  const { globe, headerBottom, homeMapBottom } = getPhoneLayout(width, height);
+  const { globe, headerBottom, homeMapBottom } = getPhoneLayoutPx(width, height);
   return { x: globe.cx, y: Math.min(globe.cy - headerBottom, homeMapBottom - globe.cy) };
 }
 
 export function getAreaFrame(width: number, height: number): AreaFrame {
   const { cx, cy } = getGlobeFrame(width, height);
   const half = getAreaHalfSize(width, height);
+  const margin = getScaledPx(AREA_MARGIN_PX);
   return {
     padding: {
-      top: cy - half.y + AREA_MARGIN_PX,
-      bottom: height - cy - half.y + AREA_MARGIN_PX,
-      left: cx - half.x + AREA_MARGIN_PX,
-      right: width - cx - half.x + AREA_MARGIN_PX,
+      top: cy - half.y + margin,
+      bottom: height - cy - half.y + margin,
+      left: cx - half.x + margin,
+      right: width - cx - half.x + margin,
     },
-    radiusPx: Math.min(half.x, half.y) - AREA_MARGIN_PX,
+    radiusPx: Math.min(half.x, half.y) - margin,
   };
 }
 
 function getFadeScale(width: number, height: number): number {
   if (!isPhoneViewport(width, height)) return getGlobeFrame(width, height).radius / BOARD.radiusPx;
-  const { detailMapBottom, detailFocusY } = getPhoneLayout(width, height);
+  const { detailMapBottom, detailFocusY } = getPhoneLayoutPx(width, height);
   return (detailMapBottom - detailFocusY) / (BOARD.height - DETAIL_FOCUS_Y);
 }
 

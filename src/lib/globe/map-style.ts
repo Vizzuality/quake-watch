@@ -393,7 +393,7 @@ function getSeaLayout(fontSize: number) {
   };
 }
 
-function getLabelLayers(): LayerSpecification[] {
+function getLabelLayers(uiScale: number): LayerSpecification[] {
   const seaPaint = {
     'text-color': MAP_COLORS.muted,
     'text-halo-color': MAP_COLORS.ocean,
@@ -411,7 +411,7 @@ function getLabelLayers(): LayerSpecification[] {
         'symbol-placement': 'line',
         'text-field': NAME,
         'text-font': [MAP_FONTS.regular],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 13, 10, 16, 12],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 13, 10 * uiScale, 16, 12 * uiScale],
       },
       paint: {
         ...getLandHaloPaint(MAP_COLORS.primary),
@@ -424,7 +424,7 @@ function getLabelLayers(): LayerSpecification[] {
       source: MAP_SOURCE_ID,
       'source-layer': 'water_name',
       filter: LINE_FILTER,
-      layout: { ...getSeaLayout(MAP_LOOK.labelPx), 'symbol-placement': 'line' },
+      layout: { ...getSeaLayout(MAP_LOOK.labelPx * uiScale), 'symbol-placement': 'line' },
       paint: seaPaint,
     },
     {
@@ -433,7 +433,7 @@ function getLabelLayers(): LayerSpecification[] {
       source: MAP_SOURCE_ID,
       'source-layer': 'water_name',
       filter: POINT_FILTER,
-      layout: getSeaLayout(MAP_LOOK.labelPx),
+      layout: getSeaLayout(MAP_LOOK.labelPx * uiScale),
       paint: seaPaint,
     },
     {
@@ -446,7 +446,7 @@ function getLabelLayers(): LayerSpecification[] {
         'symbol-sort-key': ['get', 'rank'],
         'text-field': NAME,
         'text-font': [MAP_FONTS.regular],
-        'text-size': MAP_LOOK.islandPx,
+        'text-size': MAP_LOOK.islandPx * uiScale,
         'text-letter-spacing': MAP_LOOK.islandSpacingEm,
       },
       paint: { ...getLandHaloPaint(MAP_COLORS.muted), 'text-opacity': MAP_LOOK.islandOpacity },
@@ -463,7 +463,7 @@ function getLabelLayers(): LayerSpecification[] {
         'symbol-sort-key': ['get', 'rank'],
         'text-field': NAME,
         'text-font': [MAP_FONTS.medium],
-        'text-size': MAP_LOOK.regionPx,
+        'text-size': MAP_LOOK.regionPx * uiScale,
         'text-letter-spacing': MAP_LOOK.regionSpacingEm,
         'text-transform': 'uppercase',
       },
@@ -490,7 +490,7 @@ function getLabelLayers(): LayerSpecification[] {
       layout: {
         'text-field': NAME,
         'text-font': [MAP_FONTS.medium],
-        'text-size': MAP_LOOK.neighbourhoodPx,
+        'text-size': MAP_LOOK.neighbourhoodPx * uiScale,
         'text-letter-spacing': MAP_LOOK.neighbourhoodSpacingEm,
         'text-transform': 'uppercase',
       },
@@ -510,7 +510,7 @@ function getLabelLayers(): LayerSpecification[] {
         'icon-image': TOWN_ICON_ID,
         'text-field': NAME,
         'text-font': [MAP_FONTS.regular],
-        'text-size': MAP_LOOK.townPx,
+        'text-size': MAP_LOOK.townPx * uiScale,
         'text-anchor': 'left',
         'text-justify': 'left',
         'text-offset': [MAP_LOOK.townGapPx / MAP_LOOK.townPx, 0],
@@ -528,13 +528,20 @@ function getLabelLayers(): LayerSpecification[] {
         'symbol-sort-key': ['get', 'rank'],
         'text-field': NAME,
         'text-font': [MAP_FONTS.medium],
-        'text-size': MAP_LOOK.labelPx,
+        'text-size': MAP_LOOK.labelPx * uiScale,
         'text-letter-spacing': MAP_LOOK.countrySpacingEm,
         'text-transform': 'uppercase',
       },
       paint: getLandHaloPaint(MAP_COLORS.primary),
     },
   ];
+}
+
+export function getLabelTextSizes(uiScale: number) {
+  return getLabelLayers(uiScale).flatMap((layer) => {
+    const size = layer.type === 'symbol' ? layer.layout?.['text-size'] : undefined;
+    return size === undefined ? [] : [{ id: layer.id, size }];
+  });
 }
 
 // Transparent icons over the UI chrome; the topmost symbol layer is placed first, so labels collide with them: https://github.com/maplibre/maplibre-gl-js/blob/v6.18.0/src/style/pauseable_placement.ts#L81
@@ -555,6 +562,7 @@ function getLabelObstacleLayer(): LayerSpecification {
 export function getQuakeMapStyle(
   dark: StyleSpecification,
   fontUrls: MapFontUrls,
+  uiScale = 1,
 ): StyleSpecification {
   const source = dark.sources[MAP_SOURCE_ID];
   return {
@@ -569,6 +577,11 @@ export function getQuakeMapStyle(
       [QUAKE_SOURCE_ID]: { type: 'geojson', data: EMPTY_COLLECTION },
       [LABEL_OBSTACLE_SOURCE_ID]: { type: 'geojson', data: EMPTY_COLLECTION },
     },
-    layers: [...getBaseLayers(), ...getQuakeLayers(), ...getLabelLayers(), getLabelObstacleLayer()],
+    layers: [
+      ...getBaseLayers(),
+      ...getQuakeLayers(),
+      ...getLabelLayers(uiScale),
+      getLabelObstacleLayer(),
+    ],
   };
 }

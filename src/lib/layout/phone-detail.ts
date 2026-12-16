@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { MINI_GLOBE_LOOK } from '@/lib/globe/map-locator';
 
 import { PHONE_ACTION_ROW_BOTTOM, type PhoneLayout, SIDE_SHEET_WIDTH } from './phone';
+import { getScaledPx } from './ui-scale';
 
 const OPEN_SHEET_BELOW_ROW_PX = 22;
 const FELT_LABEL = { gapPx: 8, chordPaddingPx: 4, markerClearPx: 16 } as const;
@@ -55,11 +56,11 @@ export function getPhoneDetailOverlayStyle(layout: PhoneLayout | null): CSSPrope
   if (!layout) return {};
   const { miniGlobe, scaleBarTop, stripTop } = getPhoneDetailOverlay(layout);
   return {
-    '--mini-globe-top': `${miniGlobe.top}px`,
-    '--mini-globe-right': `${miniGlobe.right}px`,
+    '--mini-globe-top': `${getScaledPx(miniGlobe.top)}px`,
+    '--mini-globe-right': `${getScaledPx(miniGlobe.right)}px`,
     '--mini-globe-scale': String(miniGlobe.scale),
-    '--scale-bar-top': `${scaleBarTop}px`,
-    '--area-strip-top': `${stripTop}px`,
+    '--scale-bar-top': `${getScaledPx(scaleBarTop)}px`,
+    '--area-strip-top': `${getScaledPx(stripTop)}px`,
   } as CSSProperties;
 }
 
@@ -151,5 +152,5 @@ export function getPhoneTickLabelsShown(
 export function getMapSheetTopStyle(layout: PhoneLayout | null, isDetail: boolean): CSSProperties {
   if (!layout) return {};
   const top = isDetail ? layout.detailMapBottom : layout.homeMapBottom;
-  return { '--map-sheet-top': `${top}px` } as CSSProperties;
+  return { '--map-sheet-top': `${getScaledPx(top)}px` } as CSSProperties;
 }

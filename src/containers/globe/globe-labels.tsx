@@ -5,6 +5,7 @@ import { type LabelSize, getPlacedLabels } from '@/lib/globe/country-labels';
 import { COUNTRY_LABELS } from '@/lib/globe/country-labels.data';
 import { getGlobeFrame } from '@/lib/globe/frame';
 import { getLabelObstacleBoxes } from '@/lib/globe/label-obstacles';
+import { getUiScale } from '@/lib/layout/ui-scale';
 import { getLocale } from '@/paraglide/runtime';
 
 import type { GlobeControls } from './use-globe-controls';
@@ -19,6 +20,7 @@ type LabelLayer = {
   placedFrames: Uint32Array;
   frame: number;
   isRevealed: boolean;
+  uiScale: number;
 };
 
 const HOST_CLASS_NAME = 'pointer-events-none absolute inset-0';
@@ -46,6 +48,15 @@ function getLabelSize(span: HTMLSpanElement): LabelSize {
   return { width: span.offsetWidth - trailingSpacing, height: span.offsetHeight };
 }
 
+function syncLabelSizes(layer: LabelLayer) {
+  const uiScale = getUiScale();
+  if (layer.uiScale === uiScale) return;
+  layer.uiScale = uiScale;
+  for (const span of layer.spans) span.style.display = '';
+  layer.isShown.fill(true);
+  layer.sizes = layer.spans.map(getLabelSize);
+}
+
 function getLabelLayer(host: HTMLDivElement): LabelLayer {
   const spans = [...host.children] as HTMLSpanElement[];
   return {
@@ -58,6 +69,7 @@ function getLabelLayer(host: HTMLDivElement): LabelLayer {
     placedFrames: new Uint32Array(spans.length),
     frame: 0,
     isRevealed: false,
+    uiScale: getUiScale(),
   };
 }
 
@@ -95,6 +107,7 @@ export default function GlobeLabels({ controls }: { controls: GlobeControls }) {
   useFrame((state) => {
     const layer = layerRef.current;
     if (!layer) return;
+    syncLabelSizes(layer);
     const frame = getGlobeFrame(state.size.width, state.size.height);
     const placed = getPlacedLabels(
       COUNTRY_LABELS,

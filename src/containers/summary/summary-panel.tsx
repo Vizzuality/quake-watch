@@ -64,7 +64,7 @@ function getLargestSelect(
 
 function getSummaryClassName(isHidden: boolean): string {
   return cn(
-    'outline-none md:absolute md:top-[143px] md:left-14 md:z-10 md:w-[250px] md:[transition:opacity_450ms_ease-out,translate_600ms_ease-out,visibility_600ms] md:motion-reduce:transition-none',
+    'outline-none md:absolute md:top-[8.9375rem] md:left-14 md:z-10 md:w-[15.625rem] md:[transition:opacity_450ms_ease-out,translate_600ms_ease-out,visibility_600ms] md:motion-reduce:transition-none',
     isHidden && 'md:pointer-events-none md:invisible md:-translate-x-6 md:opacity-0',
   );
 }
@@ -78,8 +78,8 @@ function ChevronIcon() {
   return (
     <svg
       aria-hidden="true"
-      width="14"
-      height="14"
+      width="0.875rem"
+      height="0.875rem"
       viewBox="0 0 16 16"
       fill="none"
       className="shrink-0 text-muted md:hidden"

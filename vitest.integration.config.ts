@@ -4,9 +4,25 @@ import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import tailwindcss from '@tailwindcss/vite';
 import viteReact from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 import { paraglideOptions } from './paraglide.config';
+
+const LARGE_TEXT_TESTS = 'src/**/*.large-text.integration.test.tsx';
+const contextOptions = { timezoneId: 'UTC', locale: 'en-US' };
+
+function getLargeTextInstance(fontPx: number) {
+  return {
+    browser: 'chromium' as const,
+    name: `chromium-font-${fontPx}`,
+    include: [LARGE_TEXT_TESTS],
+    viewport: { width: 1280, height: 800 },
+    provider: playwright({
+      contextOptions,
+      launchOptions: { args: [`--blink-settings=defaultFontSize=${fontPx}`] },
+    }),
+  };
+}
 
 export default defineConfig({
   plugins: [paraglideVitePlugin(paraglideOptions), tailwindcss(), viteReact()],
@@ -20,8 +36,16 @@ export default defineConfig({
     browser: {
       enabled: true,
       headless: true,
-      provider: playwright({ contextOptions: { timezoneId: 'UTC', locale: 'en-US' } }),
-      instances: [{ browser: 'chromium', viewport: { width: 1280, height: 800 } }],
+      provider: playwright({ contextOptions }),
+      instances: [
+        {
+          browser: 'chromium',
+          exclude: [...configDefaults.exclude, LARGE_TEXT_TESTS],
+          viewport: { width: 1280, height: 800 },
+        },
+        getLargeTextInstance(20),
+        getLargeTextInstance(32),
+      ],
     },
   },
 });

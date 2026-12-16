@@ -2,6 +2,7 @@ import { type CSSProperties, type Ref, useId, useLayoutEffect, useRef, useState 
 
 import { getDepthColor } from '@/lib/earthquakes/depth-color';
 import type { Earthquake } from '@/lib/earthquakes/types';
+import { getUiScale } from '@/lib/layout/ui-scale';
 import { SECTION_FRAME } from '@/lib/section/depth-scale';
 import {
   PHONE_SECTION,
@@ -32,11 +33,19 @@ export const PULSE_RINGS = [
 
 const FACE_FILL = '#1b1c3b';
 const SHADE_FILL = 'rgb(23 26 51 / 0.6)';
-const LABEL_CLASS_NAME = 'text-[9.5px] font-medium tracking-[1.6px]';
-const SMALL_LABEL_CLASS_NAME = 'text-[9px] font-medium tracking-[1.5px]';
-const LEGEND = { x: 1186, titleY: 547, firstRowY: 552, rowGap: 17, labelX: 1212 } as const;
+const LABEL_CLASS_NAME = 'text-[0.59375rem] font-medium tracking-[0.1rem]';
+const SMALL_LABEL_CLASS_NAME = 'text-[0.5625rem] font-medium tracking-[0.09375rem]';
+const LEGEND = {
+  x: 1186,
+  titleY: 547,
+  titleRise: 9,
+  firstRowY: 552,
+  rowGap: 17,
+  labelGap: 26,
+} as const;
 const AXIS = { tickX1: 577, tickX2: 583, labelX: 571 } as const;
 const FOOTNOTE_Y = 702.5;
+const FOOTNOTE_LINE = 13;
 const PHONE_AXIS = { tickX1Px: 2, tickX2Px: 8, labelGapPx: 3 } as const;
 const PHONE_SVG_CLASS_NAME = 'size-full overflow-hidden [&_*]:[vector-effect:non-scaling-stroke]';
 const BOUNDARY_OPACITY: Record<LayerId, number> = {
@@ -338,13 +347,25 @@ function isSameWidths(a: Record<string, number>, b: Record<string, number>): boo
   return keys.length === Object.keys(a).length && keys.every((key) => a[key] === b[key]);
 }
 
+function getFootnoteY(): number {
+  const scale = getUiScale();
+  return scale > 1 ? FOOTNOTE_Y + FOOTNOTE_LINE * scale : FOOTNOTE_Y;
+}
+
+function getLegendX(): number {
+  const right = SECTION_VIEW_BOX.x + SECTION_VIEW_BOX.width;
+  return right - (right - LEGEND.x) * getUiScale();
+}
+
 function Legend({ prefix, locale }: { prefix: string; locale: Locale }) {
+  const x = getLegendX();
+  const labelX = x + LEGEND.labelGap;
   const othersY = LEGEND.firstRowY + LEGEND.rowGap * SECTION_LAYER_ORDER.length + 7;
   return (
     <g data-testid="section-legend">
       <text
-        x={LEGEND.x}
-        y={LEGEND.titleY}
+        x={x}
+        y={LEGEND.titleY - LEGEND.titleRise * (getUiScale() - 1)}
         className={SMALL_LABEL_CLASS_NAME}
         fill="var(--color-foreground)"
       >
@@ -355,7 +376,7 @@ function Legend({ prefix, locale }: { prefix: string; locale: Locale }) {
         return (
           <g key={layer}>
             <rect
-              x={LEGEND.x}
+              x={x}
               y={y}
               width="18"
               height="10"
@@ -363,21 +384,21 @@ function Legend({ prefix, locale }: { prefix: string; locale: Locale }) {
               stroke={getInk(0.35)}
               strokeWidth="0.6"
             />
-            <text x={LEGEND.labelX} y={y + 8} className={`${SMALL_LABEL_CLASS_NAME} fill-muted`}>
+            <text x={labelX} y={y + 8} className={`${SMALL_LABEL_CLASS_NAME} fill-muted`}>
               {getLayerName(layer, locale)}
             </text>
           </g>
         );
       })}
       <circle
-        cx={LEGEND.x + 9}
+        cx={x + 9}
         cy={othersY}
         r="3.6"
         fill={SHADE_FILL}
         stroke={getInk(0.9)}
         strokeWidth="0.9"
       />
-      <text x={LEGEND.labelX} y={othersY + 3} className={`${SMALL_LABEL_CLASS_NAME} fill-muted`}>
+      <text x={labelX} y={othersY + 3} className={`${SMALL_LABEL_CLASS_NAME} fill-muted`}>
         {getUpperLabel(m.section_legend_others, locale)}
       </text>
     </g>
@@ -499,7 +520,7 @@ function DesktopFootnotes({
       </text>
       <text
         x={SECTION_FRAME.centre}
-        y={FOOTNOTE_Y}
+        y={getFootnoteY()}
         textAnchor="middle"
         className={`${SMALL_LABEL_CLASS_NAME} fill-muted`}
       >
