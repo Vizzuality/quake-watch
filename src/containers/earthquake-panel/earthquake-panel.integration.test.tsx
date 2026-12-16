@@ -20,6 +20,7 @@ import { subscribeWaveReplay } from '@/containers/globe/wave-replay';
 import { EARTHQUAKE_SEARCH_ROUTE } from '@/lib/earthquakes/search-schema';
 import { getPhoneLayout } from '@/lib/layout/phone';
 import { getDetailSheetOpenTop } from '@/lib/layout/phone-detail';
+import { overwriteGetLocale } from '@/paraglide/runtime';
 import { getEmscFeature, getFeatureCollection } from '@/test/fixtures/earthquakes';
 import { usgsPanamaDetail } from '@/test/fixtures/usgs-detail';
 import { setViewport } from '@/test/set-viewport';
@@ -441,6 +442,7 @@ describe('earthquake panel on phones', () => {
   });
 
   afterEach(async () => {
+    overwriteGetLocale(() => 'en');
     setWavePaused(null);
     await cdp().send('Emulation.setEmulatedMedia', { features: [] });
     await setViewport(1280, 800);
@@ -459,6 +461,25 @@ describe('earthquake panel on phones', () => {
       .element(screen.getByRole('button', { name: 'Pause wave', exact: true }))
       .toBeVisible();
   });
+
+  it.each([
+    [390, 844],
+    [667, 375],
+  ])(
+    'shortens "Not felt" to "Sin onda" beside the view toggle at %ix%i in Spanish',
+    async (width, height) => {
+      overwriteGetLocale(() => 'es');
+      await setViewport(width, height);
+      const list = [getEmscFeature({ id: EARLY_ID, mag: 4.1, depth: 300 })];
+      const { screen } = await renderPanel(`/?quake=emsc:${EARLY_ID}`, { list });
+
+      const short = screen.getByText('Sin onda', { exact: true });
+      await expect.element(short).toBeVisible();
+      expect(screen.getByText('No sentido · sin onda').element().className).toContain('sr-only');
+      const toggle = screen.getByRole('group', { name: /vista/i }).element();
+      expect(getRect(short.element()).right).toBeLessThanOrEqual(getRect(toggle).left - 8);
+    },
+  );
 
   it('puts back, Event n / total and the arrows in a top bar and Replay and the view toggle under it', async () => {
     const { screen } = await renderPanel(`/?quake=emsc:${EARLY_ID}`);
