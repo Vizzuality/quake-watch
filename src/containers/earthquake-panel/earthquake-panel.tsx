@@ -589,7 +589,10 @@ export default function EarthquakePanel({ quake }: { quake: string }) {
             </>
           ) : (
             <p className="flex h-8 items-center text-button leading-[1.2] font-medium tracking-[0.2em] text-muted uppercase md:text-[9.5px]">
-              {m.details_wave_not_felt()}
+              <span aria-hidden="true" className="md:hidden">
+                {m.details_wave_not_felt_short()}
+              </span>
+              <span className="sr-only md:not-sr-only">{m.details_wave_not_felt()}</span>
             </p>
           )}
         </div>
