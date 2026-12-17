@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
 import type { GeoJSONSource, LngLatLike, Map as MapLibreMap } from 'maplibre-gl';
-import { type RefObject, useEffect, useMemo, useRef } from 'react';
+import { type RefObject, useEffect, useRef } from 'react';
 
-import { getQuakeKey, getSelectedEarthquake } from '@/containers/globe/use-hovered-quake';
+import { getQuakeKey } from '@/containers/globe/use-hovered-quake';
 import { useIsWavePaused } from '@/containers/globe/wave-pause';
 import { subscribeWaveReplay } from '@/containers/globe/wave-replay';
 import { usePhoneLayout } from '@/hooks/use-phone-layout';
+import { useSelectedEarthquake } from '@/hooks/use-selected-earthquake';
 import { AREA_MIN_RADIUS_KM, getAreaRadiusKm } from '@/lib/earthquakes/area-strip';
 import { getFeltReachKm } from '@/lib/earthquakes/intensity';
 import { earthquakesQueryOptions } from '@/lib/earthquakes/query-options';
@@ -380,10 +381,7 @@ export function MapOverlay({ map }: { map: MapLibreMap }) {
   const isWavePaused = useIsWavePaused();
   const locale = getLocale();
   const earthquakes = data?.earthquakes ?? EMPTY_EARTHQUAKES;
-  const selected = useMemo(
-    () => getSelectedEarthquake(earthquakes, search.quake),
-    [earthquakes, search.quake],
-  );
+  const selected = useSelectedEarthquake(earthquakes, search.quake);
   const selectedKey = selected ? getQuakeKey(selected) : null;
   const reachKm = selected ? getFeltReachKm(selected) : 0;
   const areaRadiusKm = selected ? getAreaRadiusKm(selected) : AREA_MIN_RADIUS_KM;

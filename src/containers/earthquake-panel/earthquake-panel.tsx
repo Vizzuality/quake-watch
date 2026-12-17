@@ -15,11 +15,12 @@ import {
 
 import { BottomSheet } from '@/components/bottom-sheet/bottom-sheet';
 import { InfoLabel } from '@/components/info-button/info-button';
-import { getQuakeKey, getSelectedEarthquake } from '@/containers/globe/use-hovered-quake';
+import { getQuakeKey } from '@/containers/globe/use-hovered-quake';
 import { setWavePaused, useIsWavePaused } from '@/containers/globe/wave-pause';
 import { requestWaveReplay } from '@/containers/globe/wave-replay';
 import { ViewToggle } from '@/containers/section-view/view-toggle';
 import { usePhoneLayout } from '@/hooks/use-phone-layout';
+import { useSelectedEarthquake } from '@/hooks/use-selected-earthquake';
 import { getDepthColor } from '@/lib/earthquakes/depth-color';
 import {
   type EarthquakePosition,
@@ -33,10 +34,7 @@ import {
   getPositionLabel,
   getTimeOrderedEarthquakes,
 } from '@/lib/earthquakes/details-panel';
-import {
-  earthquakeDetailQueryOptions,
-  getDetailEarthquake,
-} from '@/lib/earthquakes/details/query-options';
+import { earthquakeDetailQueryOptions } from '@/lib/earthquakes/details/query-options';
 import { getFeltReachKm } from '@/lib/earthquakes/intensity';
 import { getEarthquakeMeaning } from '@/lib/earthquakes/meaning';
 import { SOURCE_ADAPTERS, earthquakesQueryOptions } from '@/lib/earthquakes/query-options';
@@ -95,7 +93,7 @@ function isFocusLost(): boolean {
 }
 
 function getPanelState(
-  earthquake: Earthquake | null,
+  earthquake: Earthquake | undefined,
   { isListPending, isDetailPending, isDetailError }: QueryFlags,
 ): PanelState {
   if (earthquake) return 'ready';
@@ -519,9 +517,8 @@ export default function EarthquakePanel({ quake }: { quake: string }) {
   const earthquakes = list?.earthquakes ?? EMPTY_EARTHQUAKES;
   const ordered = useMemo(() => getTimeOrderedEarthquakes(earthquakes), [earthquakes]);
   const sequences = useMemo(() => getSequences(earthquakes), [earthquakes]);
-  const position = getEarthquakePosition(ordered, quake);
-  const listed = getSelectedEarthquake(earthquakes, quake);
-  const earthquake = listed ?? getDetailEarthquake(detail ?? null);
+  const earthquake = useSelectedEarthquake(earthquakes, quake);
+  const position = earthquake ? getEarthquakePosition(ordered, getQuakeKey(earthquake)) : null;
   const state = getPanelState(earthquake, { isListPending, isDetailPending, isDetailError });
   const [returnFocusTarget] = useState(getFocusedElement);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -576,7 +573,6 @@ export default function EarthquakePanel({ quake }: { quake: string }) {
             <>
               <button
                 type="button"
-                disabled={position === null}
                 onClick={() => requestWaveReplay(earthquake.id)}
                 className={`${PILL_BASE_CLASS_NAME} ${ROW_HIT_CLASS_NAME} relative h-8 border-foreground px-3 text-button md:h-auto md:border-muted md:px-4 md:py-2.5 md:text-[0.59375rem]`}
               >
@@ -623,11 +619,11 @@ export default function EarthquakePanel({ quake }: { quake: string }) {
               onExpandedChange={setIsSheetOpen}
             />
           )}
-          {state === 'ready' && listed && (
+          {state === 'ready' && earthquake && position && (
             <div className={getSequenceClassName(isSheetOpen)}>
               <RelatedEarthquakes
-                sequence={getSequenceOf(sequences, listed)}
-                selected={listed}
+                sequence={getSequenceOf(sequences, earthquake)}
+                selected={earthquake}
                 locale={locale}
                 onGoTo={goTo}
               />

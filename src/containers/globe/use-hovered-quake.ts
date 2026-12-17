@@ -16,14 +16,6 @@ export function getQuakeKey({ source, id }: Earthquake): string {
   return `${source}:${id}`;
 }
 
-export function getSelectedEarthquake(
-  earthquakes: readonly Earthquake[],
-  quake: string | undefined,
-): Earthquake | undefined {
-  if (quake === undefined) return undefined;
-  return earthquakes.find((earthquake) => getQuakeKey(earthquake) === quake);
-}
-
 export function listenForTooltipEscape(onEscape: () => void): () => void {
   function handleKeyDown(event: KeyboardEvent) {
     if (event.key !== 'Escape' || event.defaultPrevented) return;

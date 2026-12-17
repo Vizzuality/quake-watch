@@ -357,10 +357,15 @@ describe('earthquake panel', () => {
       .toBeVisible();
   });
 
-  it('disables Replay for an Earthquake that is not on the globe', async () => {
+  it('replays the wave of an Earthquake outside the list, which the globe also draws', async () => {
     const { screen } = await renderPanel('/?quake=usgs:us6000u18k');
+    const listener = vi.fn<(id: string) => void>();
+    const unsubscribe = subscribeWaveReplay(listener);
 
-    await expect.element(screen.getByRole('button', { name: 'Replay wave' })).toBeDisabled();
+    await screen.getByRole('button', { name: 'Replay wave' }).click();
+
+    expect(listener).toHaveBeenCalledExactlyOnceWith('us6000u18k');
+    unsubscribe();
   });
 
   it('explains each data label from an Info button and Escape closes the tip before the panel', async () => {
