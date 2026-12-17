@@ -33,7 +33,7 @@
     "maplibre-gl": "6.18.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "satori": "0.63.2",
+    "satori": "0.64.3",
     "tailwind-merge": "3.7.0",
     "three": "0.187.0",
     "zod": "4.6.7"
