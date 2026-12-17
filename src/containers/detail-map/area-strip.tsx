@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { getSelectedEarthquake } from '@/containers/globe/use-hovered-quake';
 import { usePhoneLayout } from '@/hooks/use-phone-layout';
+import { useSelectedEarthquake } from '@/hooks/use-selected-earthquake';
 import {
   type AreaStrip as AreaStripLayout,
   getAreaEarthquakes,
@@ -13,6 +13,7 @@ import {
 import { type EarthquakesResult, earthquakesQueryOptions } from '@/lib/earthquakes/query-options';
 import { type TimeFilters, getEarthquakeFilters } from '@/lib/earthquakes/search-schema';
 import { getIntervalRange } from '@/lib/earthquakes/timeline';
+import type { Earthquake } from '@/lib/earthquakes/types';
 import { MAP_COLORS } from '@/lib/globe/map-style';
 import { getAreaCaption, getStripQuakeLabel, getStripTickLabel } from '@/lib/i18n/map-labels';
 import { isPhoneViewport } from '@/lib/layout/phone';
@@ -26,6 +27,7 @@ import { cn } from '@/lib/utils';
 import { getLocale } from '@/paraglide/runtime';
 
 const homeRoute = getRouteApi('/');
+const EMPTY_EARTHQUAKES: readonly Earthquake[] = [];
 const STRIP_LOOK = {
   axisY: 36.55,
   stemTopY: 2.55,
@@ -61,11 +63,10 @@ function isTickLabelHidden(phone: PhonePlacement | null, index: number): boolean
 
 function getStripLayout(
   data: EarthquakesResult | undefined,
-  quake: string | undefined,
+  selected: Earthquake | undefined,
   filters: TimeFilters,
 ) {
-  const selected = getSelectedEarthquake(data?.earthquakes ?? [], quake);
-  if (!data || !selected) return null;
+  if (!data || !selected || !data.earthquakes.includes(selected)) return null;
   const range = getIntervalRange(filters, data.fetchedAt);
   const area = getAreaEarthquakes(data.earthquakes, selected);
   return {
@@ -82,9 +83,10 @@ export function AreaStrip() {
   const phoneLayout = usePhoneLayout();
   const locale = getLocale();
   const { quake, interval, from, to } = search;
+  const selected = useSelectedEarthquake(data?.earthquakes ?? EMPTY_EARTHQUAKES, quake);
   const layout = useMemo(
-    () => getStripLayout(data, quake, { interval, from, to }),
-    [data, quake, interval, from, to],
+    () => getStripLayout(data, selected, { interval, from, to }),
+    [data, selected, interval, from, to],
   );
   const figureRef = useRef<HTMLElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
@@ -125,7 +127,7 @@ export function AreaStrip() {
 
   if (!layout) return null;
 
-  const { selected, area, strip, ticks } = layout;
+  const { area, strip, ticks } = layout;
   const { axisY, ringGapPx, stemGapPx } = STRIP_LOOK;
   const selectedX = getPercent(strip.selected.x);
 
@@ -185,7 +187,7 @@ export function AreaStrip() {
         className={`${LABEL_CLASS_NAME} top-0 text-accent`}
         style={getQuakeLabelPlacement(strip, phonePlacement)}
       >
-        {getStripQuakeLabel(selected.time, locale)}
+        {getStripQuakeLabel(layout.selected.time, locale)}
       </span>
       {ticks.map((tick, index) => (
         <span

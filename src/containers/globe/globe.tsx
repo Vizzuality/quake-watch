@@ -14,6 +14,7 @@ import {
 
 import { useArrivals } from '@/hooks/use-arrivals';
 import { type Camera, getWrappedLongitude, useCameraSearch } from '@/hooks/use-camera-search';
+import { getEarthquakesWithSelected, useSelectedEarthquake } from '@/hooks/use-selected-earthquake';
 import { getNewestArrival, isNoteworthyArrival } from '@/lib/earthquakes/arrivals';
 import { getLiveSnapshot, playbackClock } from '@/lib/earthquakes/playback-clock';
 import { earthquakesQueryOptions } from '@/lib/earthquakes/query-options';
@@ -57,7 +58,6 @@ import {
   type HoveredQuake,
   type Point,
   getQuakeKey,
-  getSelectedEarthquake,
   listenForTooltipEscape,
   useHoveredQuake,
 } from './use-hovered-quake';
@@ -197,13 +197,14 @@ function GlobeCanvas() {
     unpin,
   } = useHoveredQuake();
   const tooltipId = useId();
-  const earthquakes = data?.earthquakes ?? EMPTY_EARTHQUAKES;
+  const listedEarthquakes = data?.earthquakes ?? EMPTY_EARTHQUAKES;
   const { quake, plat, plon, radius } = search;
   const area = useMemo(() => getSearchArea({ plat, plon, radius }), [plat, plon, radius]);
   const areaKey = getAreaKey(search);
-  const selectedEarthquake = useMemo(
-    () => getSelectedEarthquake(earthquakes, quake),
-    [earthquakes, quake],
+  const selectedEarthquake = useSelectedEarthquake(listedEarthquakes, quake);
+  const earthquakes = useMemo(
+    () => getEarthquakesWithSelected(listedEarthquakes, selectedEarthquake),
+    [listedEarthquakes, selectedEarthquake],
   );
   const variant = selectedEarthquake === undefined ? 'full' : 'compact';
   const card = pinned ?? hovered;

@@ -54,6 +54,7 @@ import { getPhoneLayout } from '@/lib/layout/phone';
 import { setSectionShown } from '@/lib/section/section-shown-store';
 import { overwriteGetLocale } from '@/paraglide/runtime';
 import { getEmscFeature, getFeatureCollection } from '@/test/fixtures/earthquakes';
+import { usgsPanamaDetail } from '@/test/fixtures/usgs-detail';
 import { setViewport } from '@/test/set-viewport';
 import { stubFetch } from '@/test/stub-fetch';
 
@@ -390,6 +391,10 @@ async function renderGlobe(
 ) {
   vi.spyOn(Element.prototype, 'setPointerCapture').mockImplementation(() => {});
   const fetchMock = stubFetch([
+    {
+      match: (url: URL) => isListRequest(url) && url.searchParams.has('eventid'),
+      respond: () => Response.json(usgsPanamaDetail),
+    },
     ...Object.entries(quakesByMinMagnitude).map(([minmag, quakes]) => ({
       match: (url: URL) => isListRequest(url) && url.searchParams.get('minmagnitude') === minmag,
       respond: async () => {
@@ -1725,6 +1730,19 @@ describe('globe quake tooltip', () => {
     await expect
       .poll(() => getDistance(globe.getLivePoint('emsc:test_1'), CENTRE), { timeout: 3000 })
       .toBeLessThanOrEqual(1);
+  });
+
+  it('draws and flies to a quake in the URL that the filters leave out of the list', async () => {
+    const globe = await renderTooltipGlobe([TOOLTIP_M5], {
+      initialEntries: ['/?quake=usgs:us6000u18k'],
+      reducedMotion: false,
+    });
+
+    await expect
+      .poll(() => getDistance(globe.getLivePoint('usgs:us6000u18k'), CENTRE), { timeout: 3000 })
+      .toBeLessThanOrEqual(1);
+    expect(globe.router.state.location.search).not.toHaveProperty('source');
+    expect(globe.router.state.location.search).not.toHaveProperty('interval');
   });
 
   it('keeps drifting without an error for an unknown quake in the URL', async () => {

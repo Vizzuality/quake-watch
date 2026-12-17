@@ -2,11 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
 import { useMemo } from 'react';
 
-import { getSelectedEarthquake } from '@/containers/globe/use-hovered-quake';
-import {
-  earthquakeDetailQueryOptions,
-  getDetailEarthquake,
-} from '@/lib/earthquakes/details/query-options';
+import { useSelectedEarthquake } from '@/hooks/use-selected-earthquake';
 import { earthquakesQueryOptions } from '@/lib/earthquakes/query-options';
 import { getEarthquakeFilters } from '@/lib/earthquakes/search-schema';
 import type { Earthquake } from '@/lib/earthquakes/types';
@@ -44,13 +40,11 @@ function getModel({ earthquake, elevationsM, crust, slabs, others }: SectionData
 export function useSectionData(quake: string) {
   const search = homeRoute.useSearch();
   const { data: list } = useQuery(earthquakesQueryOptions(getEarthquakeFilters(search)));
-  const { data: detail } = useQuery(earthquakeDetailQueryOptions(quake));
   const earthquakes = list?.earthquakes ?? EMPTY_EARTHQUAKES;
-  const earthquake =
-    getSelectedEarthquake(earthquakes, quake) ?? getDetailEarthquake(detail ?? null);
+  const earthquake = useSelectedEarthquake(earthquakes, quake);
   const relief = useQuery({
     ...reliefQueryOptions(earthquake?.latitude ?? 0, earthquake?.longitude ?? 0),
-    enabled: earthquake !== null,
+    enabled: earthquake !== undefined,
   });
   const crust = useQuery(crustLayersQueryOptions());
   const slabs = useQuery(slabGridsQueryOptions());

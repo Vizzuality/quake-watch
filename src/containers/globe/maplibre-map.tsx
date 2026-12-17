@@ -17,6 +17,7 @@ import { MAP_FONT_URLS } from '@/containers/detail-map/map-fonts';
 import { MapOverlay } from '@/containers/detail-map/map-overlay';
 import { getWrappedLongitude, useCameraSearch } from '@/hooks/use-camera-search';
 import { usePhoneLayout } from '@/hooks/use-phone-layout';
+import { getEarthquakesWithSelected, useSelectedEarthquake } from '@/hooks/use-selected-earthquake';
 import { getDepthColor } from '@/lib/earthquakes/depth-color';
 import { getFeltReachKm } from '@/lib/earthquakes/intensity';
 import { playbackClock } from '@/lib/earthquakes/playback-clock';
@@ -69,12 +70,7 @@ import { getLocale } from '@/paraglide/runtime';
 import { watchAttributionCollapse } from './attribution-collapse';
 import { QuakeTooltip } from './quake-tooltip';
 import type { GlobeControls } from './use-globe-controls';
-import {
-  getQuakeKey,
-  getSelectedEarthquake,
-  listenForTooltipEscape,
-  useHoveredQuake,
-} from './use-hovered-quake';
+import { getQuakeKey, listenForTooltipEscape, useHoveredQuake } from './use-hovered-quake';
 
 export type MapCentre = { lat: number; lon: number };
 export type MapHandover = {
@@ -256,11 +252,15 @@ export default function GlobeMap({
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const [readyMap, setReadyMap] = useState<MapLibreMap | null>(null);
-  const earthquakes = data?.earthquakes ?? EMPTY_EARTHQUAKES;
+  const listedEarthquakes = data?.earthquakes ?? EMPTY_EARTHQUAKES;
+  const selectedEarthquake = useSelectedEarthquake(listedEarthquakes, search.quake);
+  const earthquakes = useMemo(
+    () => getEarthquakesWithSelected(listedEarthquakes, selectedEarthquake),
+    [listedEarthquakes, selectedEarthquake],
+  );
   const { plat, plon, radius } = search;
   const area = useMemo(() => getSearchArea({ plat, plon, radius }), [plat, plon, radius]);
   const earthquakesRef = useRef(earthquakes);
-  const selectedEarthquake = getSelectedEarthquake(earthquakes, search.quake);
   const selectedRef = useRef(selectedEarthquake);
   const releaseDetailRef = useRef<() => void>(() => {});
   const isSelected = selectedEarthquake !== undefined;
