@@ -68,7 +68,10 @@ export function PlaybackControl() {
       data-label-obstacle
       className="pointer-events-auto absolute right-[4.0625rem] bottom-14 hidden items-center gap-4 md:flex"
     >
-      <div className="flex flex-col items-end gap-1.5 whitespace-nowrap uppercase">
+      <div
+        data-ring-obstacle
+        className="flex flex-col items-end gap-1.5 whitespace-nowrap uppercase"
+      >
         <p ref={timeRef} className="text-label text-foreground" />
         <p className="text-label-s text-muted">
           {getSpeedLabel(range, locale)} · {m.timeline_scrub_hint({}, { locale })}

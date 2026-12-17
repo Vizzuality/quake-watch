@@ -18,15 +18,16 @@ import {
 import type { Earthquake } from '@/lib/earthquakes/types';
 import { getKmLabel } from '@/lib/format';
 import { getGlobeFrame } from '@/lib/globe/frame';
-import { getPhoneLayout, isPhoneViewport } from '@/lib/layout/phone';
+import {
+  type Point,
+  type QuakeTooltipVariant,
+  type Size,
+  getTooltipPosition,
+} from '@/lib/globe/tooltip-position';
+import { isPhoneViewport } from '@/lib/layout/phone';
 import { getUiScale } from '@/lib/layout/ui-scale';
 import { m } from '@/paraglide/messages';
 import { type Locale, getLocale } from '@/paraglide/runtime';
-
-export type QuakeTooltipVariant = 'full' | 'compact';
-type Point = { x: number; y: number };
-type Size = { width: number; height: number };
-type Band = { top: number; bottom: number };
 
 type QuakeTooltipProps = {
   id: string;
@@ -42,88 +43,14 @@ type QuakeTooltipProps = {
   onPointerLeave: PointerEventHandler<HTMLDivElement>;
 };
 
-const ANCHOR_GAP_PX = 26;
-const EDGE_PX = 16;
 const ESTIMATED_SIZE: Record<QuakeTooltipVariant, Size> = {
   full: { width: 248, height: 200 },
   compact: { width: 260, height: 56 },
 };
-const TOOLTIP_RISE_PX: Record<QuakeTooltipVariant, number> = { full: 54, compact: 26 };
-const PINNED = {
-  width: 270,
-  edgePx: 12,
-  chromeGapPx: 8,
-  pointGapPx: 12,
-  belowPx: 22,
-  abovePx: 214,
-} as const;
 const VARIANT_CLASS_NAME: Record<QuakeTooltipVariant, string> = {
   full: 'w-62 gap-2 p-4',
   compact: 'gap-1 p-3 whitespace-nowrap',
 };
-
-function getClampedToEdges(value: number, size: number, containerSize: number): number {
-  return Math.max(EDGE_PX, Math.min(value, containerSize - EDGE_PX - size));
-}
-
-function getTooltipLeft(x: number, width: number, containerWidth: number): number {
-  const right = x + ANCHOR_GAP_PX;
-  const left = right + width > containerWidth - EDGE_PX ? x - ANCHOR_GAP_PX - width : right;
-  return getClampedToEdges(left, width, containerWidth);
-}
-
-function getTooltipTop(
-  y: number,
-  height: number,
-  variant: QuakeTooltipVariant,
-  containerHeight: number,
-): number {
-  return getClampedToEdges(y - TOOLTIP_RISE_PX[variant], height, containerHeight);
-}
-
-function getPinnedRight({ width, height }: Size, isPhone: boolean): number {
-  if (!isPhone) return width;
-  return getPhoneLayout(width, height).mapWidth;
-}
-
-function getPinnedLeft(x: number, containerSize: Size, isPhone: boolean): number {
-  const centred = x - PINNED.width / 2;
-  const right = getPinnedRight(containerSize, isPhone);
-  return Math.max(PINNED.edgePx, Math.min(centred, right - PINNED.edgePx - PINNED.width));
-}
-
-function getPinnedBand({ width, height }: Size, isPhone: boolean): Band {
-  if (!isPhone) {
-    return { top: PINNED.edgePx, bottom: height - PINNED.edgePx };
-  }
-  const { headerBottom, homeMapBottom } = getPhoneLayout(width, height);
-  return {
-    top: headerBottom + PINNED.chromeGapPx,
-    bottom: homeMapBottom - PINNED.chromeGapPx,
-  };
-}
-
-function getBelowTop(y: number, height: number, band: Band): number | null {
-  const top = Math.min(y + PINNED.belowPx, band.bottom - height);
-  return top >= y + PINNED.pointGapPx ? top : null;
-}
-
-function getAboveTop(y: number, height: number, band: Band): number | null {
-  const preferred = Math.min(y - PINNED.abovePx, y - PINNED.pointGapPx - height);
-  const top = Math.max(preferred, band.top);
-  return top + height <= y - PINNED.pointGapPx ? top : null;
-}
-
-function getFallbackTop(y: number, height: number, band: Band): number {
-  return band.bottom - y >= y - band.top ? band.bottom - height : band.top;
-}
-
-function getPinnedTop(y: number, height: number, globeY: number, band: Band): number {
-  const below = getBelowTop(y, height, band);
-  const above = getAboveTop(y, height, band);
-  const [first, second] = y < globeY ? [below, above] : [above, below];
-  return first ?? second ?? getFallbackTop(y, height, band);
-}
 
 function getPosition(
   anchorPx: Point,
@@ -133,21 +60,16 @@ function getPosition(
   isPinned: boolean,
 ): Point {
   const scale = getUiScale();
-  const x = anchorPx.x / scale;
-  const y = anchorPx.y / scale;
-  const container = { width: containerPx.width / scale, height: containerPx.height / scale };
-  if (!isPinned) {
-    return {
-      x: getTooltipLeft(x, size.width, container.width) * scale,
-      y: getTooltipTop(y, size.height, variant, container.height) * scale,
-    };
-  }
-  const isPhone = isPhoneViewport(containerPx.width, containerPx.height);
-  const globeY = getGlobeFrame(containerPx.width, containerPx.height).cy / scale;
-  return {
-    x: getPinnedLeft(x, container, isPhone) * scale,
-    y: getPinnedTop(y, size.height, globeY, getPinnedBand(container, isPhone)) * scale,
-  };
+  const { x, y } = getTooltipPosition({
+    anchor: { x: anchorPx.x / scale, y: anchorPx.y / scale },
+    size,
+    variant,
+    container: { width: containerPx.width / scale, height: containerPx.height / scale },
+    isPinned,
+    isPhone: isPhoneViewport(containerPx.width, containerPx.height),
+    globeY: getGlobeFrame(containerPx.width, containerPx.height).cy / scale,
+  });
+  return { x: x * scale, y: y * scale };
 }
 
 function getVariantClassName(variant: QuakeTooltipVariant, isPinned: boolean): string {

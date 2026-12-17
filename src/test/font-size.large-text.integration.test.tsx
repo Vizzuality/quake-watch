@@ -122,7 +122,10 @@ async function renderHome(initialEntry: string) {
 }
 
 describe.each(VIEWPORTS)('a larger browser font size at %ix%i', (width, height, maxFontPx) => {
-  afterEach(() => setViewport(1280, 800));
+  afterEach(async () => {
+    vi.useRealTimers();
+    await setViewport(1280, 800);
+  });
 
   it('scales the root font, capped to what the screen fits', async () => {
     await setViewport(width, height);
@@ -148,5 +151,15 @@ describe.each(VIEWPORTS)('a larger browser font size at %ix%i', (width, height, 
 
     await expect.poll(getTextOverlaps).toEqual([]);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
+  });
+
+  it.each([0, 6, 12, 18])('keeps the ring labels off other text at %i:05 UTC', async (hour) => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 11, 18, hour, 5) });
+    await setViewport(width, height);
+    const screen = await renderHome('/');
+    await expect.element(screen.getByTestId('time-ring-labels')).toBeInTheDocument();
+    await document.fonts.ready;
+
+    await expect.poll(getTextOverlaps).toEqual([]);
   });
 });

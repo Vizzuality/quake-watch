@@ -15,6 +15,7 @@ type InfoLabelProps = {
 const TOOLTIP_WIDTH = 230;
 const TOOLTIP_OFFSET_X = -8;
 const TOOLTIP_OFFSET_Y = 24;
+const TOOLTIP_GAP_Y = 8;
 const VIEWPORT_MARGIN = 8;
 
 function getTooltipLeft(rowLeft: number): number {
@@ -24,6 +25,12 @@ function getTooltipLeft(rowLeft: number): number {
 
 function getIconClassName(isOpen: boolean): string {
   return isOpen ? 'text-accent' : 'text-muted';
+}
+
+function getTooltipTop(rowTop: number, height: number): number {
+  const below = rowTop + getScaledPx(TOOLTIP_OFFSET_Y);
+  if (below + height <= window.innerHeight - VIEWPORT_MARGIN) return below;
+  return Math.max(VIEWPORT_MARGIN, rowTop - getScaledPx(TOOLTIP_GAP_Y) - height);
 }
 
 function InfoIcon({ isOpen }: { isOpen: boolean }) {
@@ -68,8 +75,9 @@ export function InfoLabel({ label, info, labelId, className }: InfoLabelProps) {
     }
     const rect = row.getBoundingClientRect();
     tooltip.style.left = `${getTooltipLeft(rect.left)}px`;
-    tooltip.style.top = `${rect.top + getScaledPx(TOOLTIP_OFFSET_Y)}px`;
     tooltip.showPopover();
+    const { height } = tooltip.getBoundingClientRect();
+    tooltip.style.top = `${getTooltipTop(rect.top, height)}px`;
   }, [isOpen]);
 
   useEffect(() => {
@@ -101,7 +109,7 @@ export function InfoLabel({ label, info, labelId, className }: InfoLabelProps) {
         popover="manual"
         onPointerEnter={handlePointerEnter}
         onPointerLeave={() => setIsHovered(false)}
-        className="pointer-events-auto fixed inset-auto m-0 w-[14.375rem] overflow-visible border border-line glass-tooltip px-3.5 py-3 text-body-s font-normal tracking-normal whitespace-normal text-foreground normal-case before:absolute before:inset-x-0 before:-top-2 before:h-2"
+        className="pointer-events-auto fixed inset-auto m-0 w-[14.375rem] overflow-visible border border-line glass-tooltip px-3.5 py-3 text-body-s font-normal tracking-normal whitespace-normal text-foreground normal-case before:absolute before:inset-x-0 before:-top-2 before:h-2 after:absolute after:inset-x-0 after:-bottom-2 after:h-2"
       >
         {info}
       </span>

@@ -11,7 +11,7 @@ const FELT_LABEL_MIN_TOP_PX = PHONE_ACTION_ROW_BOTTOM + FELT_LABEL.gapPx;
 const TICK_LABEL = { gapPx: 8, overhangPx: 6 } as const;
 const MINI_GLOBE = { rightPx: 38, belowRowPx: 36, radiusPx: 22 } as const;
 const STRIP = { heightPx: 111, sheetGapPx: 6, scaleBarGapPx: 10, labelGapPx: 6 } as const;
-const ZOOM_BUTTONS = { gapPx: 12, edgePx: 16, sizePx: 34 } as const;
+const ZOOM_BUTTONS = { gapPx: 12, edgePx: 16, sizePx: 34, betweenPx: 10 } as const;
 const MINI_GLOBE_HALF_BOX_PX = MINI_GLOBE_LOOK.radiusPx + MINI_GLOBE_LOOK.marginPx;
 
 export type PhoneDetailOverlay = {
@@ -45,6 +45,23 @@ export function getPhoneZoomButtonsRight({ k, isSide }: PhoneLayout, isDetail: b
   const mapRight = isSide ? SIDE_SHEET_WIDTH : 0;
   if (!isDetail) return mapRight + ZOOM_BUTTONS.edgePx;
   return mapRight + (MINI_GLOBE.rightPx + MINI_GLOBE.radiusPx) * k + ZOOM_BUTTONS.gapPx;
+}
+
+export function getPhoneZoomButtonsBox(
+  layout: PhoneLayout,
+  isDetail: boolean,
+): { left: number; top: number; bottom: number } {
+  const longSide = 2 * ZOOM_BUTTONS.sizePx + ZOOM_BUTTONS.betweenPx;
+  const [width, height] = isDetail
+    ? [longSide, ZOOM_BUTTONS.sizePx]
+    : [ZOOM_BUTTONS.sizePx, longSide];
+  const sheetWidth = layout.isSide ? SIDE_SHEET_WIDTH : 0;
+  const top = getPhoneZoomButtonsTop(layout, isDetail);
+  return {
+    left: layout.mapWidth + sheetWidth - getPhoneZoomButtonsRight(layout, isDetail) - width,
+    top,
+    bottom: top + height,
+  };
 }
 
 export function getDetailSheetOpenTop({ detailSheetOpenTop, isSide }: PhoneLayout): number {
