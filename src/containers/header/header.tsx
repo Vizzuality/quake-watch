@@ -17,17 +17,17 @@ const homeRoute = getRouteApi('/');
 function getHeaderClassName(isDetail: boolean): string {
   return isDetail
     ? 'pointer-events-none absolute inset-x-0 top-0 z-10'
-    : 'pointer-events-none absolute top-[50px] right-[max(1.25rem,env(safe-area-inset-right))] left-[max(1.25rem,env(safe-area-inset-left))] @container z-10 flex h-10 items-center gap-4 short:top-3 short:right-85 md:inset-x-0 md:top-0 md:block md:h-auto';
+    : 'pointer-events-none absolute top-[3.125rem] right-[max(1.25rem,env(safe-area-inset-right))] left-[max(1.25rem,env(safe-area-inset-left))] @container z-10 flex h-10 items-center gap-4 short:top-3 short:right-85 md:inset-x-0 md:top-0 md:block md:h-auto';
 }
 
 function getBrandClassName(isDetail: boolean): string {
   return isDetail
-    ? 'absolute top-[54px] left-4 hidden h-control items-center gap-7 md:left-14 md:flex'
-    : 'contents md:absolute md:top-[58px] md:left-14 md:flex md:items-center md:gap-5';
+    ? 'absolute top-[3.375rem] left-4 hidden h-control items-center gap-7 md:left-14 md:flex'
+    : 'contents md:absolute md:top-[3.625rem] md:left-14 md:flex md:items-center md:gap-5';
 }
 
 function getWordmarkClassName(isDetail: boolean): string {
-  return isDetail ? '' : 'mr-auto h-auto w-[124px] md:mr-0 md:w-[159px]';
+  return isDetail ? '' : 'mr-auto h-auto w-[7.75rem] md:mr-0 md:w-[9.9375rem]';
 }
 
 function getStatusLabel(source: SourceFilter, isLive: boolean, isPaused: boolean): string {
@@ -41,11 +41,11 @@ function getNarrowSourceLabel(source: SourceFilter): string {
 }
 
 function getFullLabelClassName(source: SourceFilter): string {
-  return source === 'all' ? '@max-[370px]:sr-only' : '@max-[340px]:sr-only';
+  return source === 'all' ? '@max-[23.125rem]:sr-only' : '@max-[21.25rem]:sr-only';
 }
 
 function getNarrowLabelClassName(source: SourceFilter): string {
-  return source === 'all' ? '@min-[370px]:hidden' : '@min-[340px]:hidden';
+  return source === 'all' ? '@min-[23.125rem]:hidden' : '@min-[21.25rem]:hidden';
 }
 
 function LiveStatus({ source, isPaused }: { source: SourceFilter; isPaused: boolean }) {
@@ -58,9 +58,13 @@ function LiveStatus({ source, isPaused }: { source: SourceFilter; isPaused: bool
   const hasState = isLive || isPaused;
 
   return (
-    <output className="flex items-center gap-[7px] text-caption whitespace-nowrap text-foreground uppercase md:gap-2 md:text-label md:text-muted">
+    <output className="flex items-center gap-[0.4375rem] text-caption whitespace-nowrap text-foreground uppercase md:gap-2 md:text-label md:text-muted">
       {isLive && !isPaused && (
-        <span data-live-dot aria-hidden="true" className="size-[5px] rounded-full bg-foreground" />
+        <span
+          data-live-dot
+          aria-hidden="true"
+          className="size-[0.3125rem] rounded-full bg-foreground"
+        />
       )}
       <span className={cn(hasState && getFullLabelClassName(source))}>
         {getStatusLabel(source, isLive, isPaused)}
@@ -110,7 +114,7 @@ export function Header() {
       {!isDetail && (
         <div
           data-label-obstacle
-          className="flex items-center md:absolute md:top-[56px] md:right-[71px] md:h-3 md:gap-6"
+          className="flex items-center md:absolute md:top-[3.5rem] md:right-[4.4375rem] md:h-3 md:gap-6"
         >
           <div className="flex items-center gap-1">
             <LiveStatus source={source} isPaused={isPaused} />

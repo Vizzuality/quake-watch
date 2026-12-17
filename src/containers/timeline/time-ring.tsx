@@ -38,6 +38,7 @@ import { getTooltipDate, getTooltipMagnitude } from '@/lib/earthquakes/tooltip';
 import type { Earthquake } from '@/lib/earthquakes/types';
 import { getGlobeFrame } from '@/lib/globe/frame';
 import { PHONE_QUERY } from '@/lib/layout/phone';
+import { getScaledPx } from '@/lib/layout/ui-scale';
 import { m } from '@/paraglide/messages';
 import { type Locale, getLocale } from '@/paraglide/runtime';
 
@@ -150,7 +151,7 @@ function NeedleLabel({
   const x = centre.x + dot.x + (isRight ? gap : -gap);
   const y = centre.y + dot.y;
   const earthquake = getNeedleEarthquake(earthquakes, playhead, range);
-  const dateY = earthquake ? y + TIME_RING_LOOK.needleLabelLine : y;
+  const dateY = earthquake ? y + getScaledPx(TIME_RING_LOOK.needleLabelLine) : y;
 
   return (
     <g
@@ -406,6 +407,7 @@ export function TimeRing({ opacity }: { opacity: number }) {
                 return (
                   <text
                     key={fraction}
+                    data-label-obstacle={isInteractive || undefined}
                     x={frame.cx + point.x}
                     y={frame.cy + point.y}
                     className="fill-muted"

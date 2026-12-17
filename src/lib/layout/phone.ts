@@ -1,6 +1,8 @@
+import { getUiScale } from './ui-scale';
+
 export const PHONE_MAX_WIDTH = 768;
 export const PHONE_MAX_HEIGHT = 480;
-export const PHONE_QUERY = `(width < ${PHONE_MAX_WIDTH}px), (height < ${PHONE_MAX_HEIGHT}px)`;
+export const PHONE_QUERY = `(width < ${PHONE_MAX_WIDTH / 16}rem), (height < ${PHONE_MAX_HEIGHT / 16}rem)`;
 export const PHONE_HEADER_BOTTOM = 90;
 export const SIDE_SHEET_WIDTH = 320;
 const SIDE_HEADER_BOTTOM = 52;
@@ -55,8 +57,9 @@ function getPhoneGlobe(
   return { cx: width / 2, cy, radius };
 }
 
-export function isPhoneViewport(width: number, height: number): boolean {
-  return width < PHONE_MAX_WIDTH || height < PHONE_MAX_HEIGHT;
+export function isPhoneViewport(widthPx: number, heightPx: number): boolean {
+  const scale = getUiScale();
+  return widthPx / scale < PHONE_MAX_WIDTH || heightPx / scale < PHONE_MAX_HEIGHT;
 }
 
 export function isSideViewport(width: number, height: number): boolean {
@@ -117,5 +120,28 @@ export function getPhoneLayout(width: number, height: number): PhoneLayout {
     detailSheetOpenTop: getBoardY(SHEET.detail.openTop, height),
     detailFocusY: getBoardY(DETAIL_FOCUS_Y, height),
     globe: getPhoneGlobe(width, height, k, headerBottom, homeSheetTop),
+  };
+}
+
+export function getPhoneLayoutPx(widthPx: number, heightPx: number): PhoneLayout {
+  const scale = getUiScale();
+  const layout = getPhoneLayout(widthPx / scale, heightPx / scale);
+  return {
+    k: layout.k * scale,
+    isSide: layout.isSide,
+    mapWidth: layout.mapWidth * scale,
+    headerBottom: layout.headerBottom * scale,
+    homeMapBottom: layout.homeMapBottom * scale,
+    detailMapBottom: layout.detailMapBottom * scale,
+    homeSheetTop: layout.homeSheetTop * scale,
+    homeSheetOpenTop: layout.homeSheetOpenTop * scale,
+    detailSheetTop: layout.detailSheetTop * scale,
+    detailSheetOpenTop: layout.detailSheetOpenTop * scale,
+    detailFocusY: layout.detailFocusY * scale,
+    globe: {
+      cx: layout.globe.cx * scale,
+      cy: layout.globe.cy * scale,
+      radius: layout.globe.radius * scale,
+    },
   };
 }

@@ -5,6 +5,7 @@ import { AreaStrip } from '@/containers/detail-map/area-strip';
 import { usePhoneLayout } from '@/hooks/use-phone-layout';
 import type { Earthquake } from '@/lib/earthquakes/types';
 import { isPhoneViewport } from '@/lib/layout/phone';
+import { getUiScale } from '@/lib/layout/ui-scale';
 import {
   getPhoneSectionBandStyle,
   getPhoneSectionView,
@@ -28,10 +29,10 @@ import { useSectionData } from './use-section-data';
 import { useSectionWave } from './use-section-wave';
 
 const FIGURE_BOX_CLASS_NAME =
-  'absolute top-(--section-top) right-4 left-[max(1rem,env(safe-area-inset-left))] h-(--section-height) short:right-84 lg:top-[200px] lg:right-0 lg:bottom-[170px] lg:left-120 lg:h-auto';
+  'absolute top-(--section-top) right-4 left-[max(1rem,env(safe-area-inset-left))] h-(--section-height) short:right-84 lg:top-[12.5rem] lg:right-0 lg:bottom-[10.625rem] lg:left-120 lg:h-auto';
 const STATUS_CLASS_NAME = `${FIGURE_BOX_CLASS_NAME} flex flex-col items-center justify-center gap-4 text-center text-body-s text-muted lg:text-start`;
 const RETRY_CLASS_NAME =
-  'relative min-h-[34px] cursor-pointer rounded-pill border border-muted px-4 py-2.5 text-[11px] leading-[1.2] font-medium tracking-[0.2em] text-foreground uppercase before:absolute before:inset-x-0 before:-inset-y-[5px] hover:border-accent disabled:cursor-default disabled:opacity-40 lg:static lg:min-h-0 lg:text-[9.5px] lg:before:hidden';
+  'relative min-h-[2.125rem] cursor-pointer rounded-pill border border-muted px-4 py-2.5 text-[0.6875rem] leading-[1.2] font-medium tracking-[0.2em] text-foreground uppercase before:absolute before:inset-x-0 before:-inset-y-[0.3125rem] hover:border-accent disabled:cursor-default disabled:opacity-40 lg:static lg:min-h-0 lg:text-[0.59375rem] lg:before:hidden';
 const SWATCH_STROKE = 'rgb(230 228 245 / 0.35)';
 
 type BoxSize = { width: number; height: number };
@@ -77,8 +78,9 @@ function SectionFigureBlock({
         isPhoneViewport(window.innerWidth, window.innerHeight) && width > 0 && height > 0;
       setBox((current) => {
         if (!isPhone) return null;
-        if (current?.width === width && current.height === height) return current;
-        return { width, height };
+        const box = { width: width / getUiScale(), height: height / getUiScale() };
+        if (current?.width === box.width && current.height === box.height) return current;
+        return box;
       });
     }
 
@@ -138,7 +140,7 @@ export function SectionNote({ quake, isExpanded = true }: { quake: string; isExp
       <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-caption text-muted">
         {SECTION_LAYER_ORDER.map((layer) => (
           <li key={layer} className="flex items-center gap-2">
-            <svg aria-hidden="true" width="18" height="10" className="shrink-0">
+            <svg aria-hidden="true" viewBox="0 0 18 10" className="h-2.5 w-4.5 shrink-0">
               <rect
                 x="0.3"
                 y="0.3"
@@ -153,7 +155,7 @@ export function SectionNote({ quake, isExpanded = true }: { quake: string; isExp
           </li>
         ))}
         <li className="col-span-2 flex items-center gap-2">
-          <svg aria-hidden="true" width="18" height="10" className="shrink-0">
+          <svg aria-hidden="true" viewBox="0 0 18 10" className="h-2.5 w-4.5 shrink-0">
             <circle
               cx="9"
               cy="5"
@@ -187,7 +189,7 @@ export default function SectionView({ quake }: { quake: string }) {
       style={getPhoneSectionBandStyle(layout)}
       className="pointer-events-auto absolute inset-0 z-[5] block bg-background bg-page md:hidden lg:block"
     >
-      <div className="absolute top-[158px] left-139 hidden w-[520px] lg:block">
+      <div className="absolute top-[9.875rem] left-139 hidden w-[32.5rem] max-w-[calc(100%-35.75rem)] lg:block">
         <h3 className="text-caption-bold uppercase">{m.section_heading()}</h3>
         {earthquake && model && (
           <p className="mt-2 text-body-s leading-normal text-muted">

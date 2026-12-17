@@ -24,6 +24,7 @@ import {
   getQuakeMapStyle,
   getReplayFilters,
   getSelectedQuakeFilter,
+  getLabelTextSizes,
 } from './map-style';
 import { QUAKE_MARKER_LOOK } from './quakes';
 
@@ -435,6 +436,25 @@ describe('getQuakeMapStyle', () => {
         'circle-stroke-width': 1,
       },
     });
+  });
+});
+
+describe('getLabelTextSizes', () => {
+  it('scales every label layer with the browser font size', () => {
+    const base = getLabelTextSizes(1);
+    const large = getLabelTextSizes(2);
+    expect(large.map(({ id }) => id)).toEqual(base.map(({ id }) => id));
+    expect(base.find(({ id }) => id === 'label-town')?.size).toBe(11);
+    expect(large.find(({ id }) => id === 'label-town')?.size).toBe(22);
+    expect(large.find(({ id }) => id === 'label-road')?.size).toEqual([
+      'interpolate',
+      ['linear'],
+      ['zoom'],
+      13,
+      20,
+      16,
+      24,
+    ]);
   });
 });
 

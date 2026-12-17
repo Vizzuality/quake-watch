@@ -141,9 +141,9 @@ export function BottomSheet({
         onPointerCancel={handlePointerCancel}
         onLostPointerCapture={handlePointerCancel}
         onClick={handleClick}
-        className="relative z-10 mx-11 -mt-[18px] flex h-11 shrink-0 cursor-grab touch-none justify-center pt-[29px] select-none active:cursor-grabbing md:hidden"
+        className="relative z-10 mx-11 -mt-[1.125rem] flex h-11 shrink-0 cursor-grab touch-none justify-center pt-[1.8125rem] select-none active:cursor-grabbing md:hidden"
       >
-        <span className="h-1 w-[38px] rounded-handle bg-handle" />
+        <span className="h-1 w-[2.375rem] rounded-handle bg-handle" />
       </button>
       <div
         ref={bodyRef}

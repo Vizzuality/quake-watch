@@ -15,7 +15,7 @@ const RING_LABEL_PX = 30;
 describe('phone breakpoint', () => {
   it('derives the phone media query from the md breakpoint: 768 px wide and 480 px tall', () => {
     expect(PHONE_MAX_WIDTH).toBe(768);
-    expect(PHONE_QUERY).toBe('(width < 768px), (height < 480px)');
+    expect(PHONE_QUERY).toBe('(width < 48rem), (height < 30rem)');
   });
 
   it.each([

@@ -9,10 +9,11 @@ import {
 import { usePhoneLayout } from '@/hooks/use-phone-layout';
 import type { PhoneLayout } from '@/lib/layout/phone';
 import { getPhoneZoomButtonsRight, getPhoneZoomButtonsTop } from '@/lib/layout/phone-detail';
+import { getScaledPx } from '@/lib/layout/ui-scale';
 import { m } from '@/paraglide/messages';
 
 const BUTTON_CLASS_NAME =
-  'glass-panel relative flex size-control cursor-pointer items-center justify-center rounded-full border border-line-control text-foreground transition-colors before:absolute before:-inset-[5px] hover:border-muted';
+  'glass-panel relative flex size-control cursor-pointer items-center justify-center rounded-full border border-line-control text-foreground transition-colors before:absolute before:-inset-[0.3125rem] hover:border-muted';
 const KEY_ROTATE_PX = 60;
 
 type ZoomDirection = 1 | -1;
@@ -41,18 +42,20 @@ function getKeyZoomDirection(key: string): ZoomDirection | null {
 function getZoomButtonsStyle(layout: PhoneLayout | null, isDetail: boolean): CSSProperties {
   if (!layout) return {};
   return {
-    '--zoom-buttons-top': `${getPhoneZoomButtonsTop(layout, isDetail)}px`,
-    '--zoom-buttons-right': `${getPhoneZoomButtonsRight(layout, isDetail)}px`,
+    '--zoom-buttons-top': `${getScaledPx(getPhoneZoomButtonsTop(layout, isDetail))}px`,
+    '--zoom-buttons-right': `${getScaledPx(getPhoneZoomButtonsRight(layout, isDetail))}px`,
   } as CSSProperties;
 }
 
 function getZoomButtonsPlacement(isDetail: boolean): string {
-  return isDetail ? 'flex-row md:right-14 md:bottom-[414px]' : 'flex-col md:right-4 md:bottom-30';
+  return isDetail
+    ? 'flex-row md:right-14 md:bottom-[25.875rem]'
+    : 'flex-col md:right-4 md:bottom-30';
 }
 
 function ZoomIcon({ isIn }: { isIn: boolean }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="size-[15px]">
+    <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="size-[0.9375rem]">
       <path d="M2.5 8h11" stroke="currentColor" strokeLinecap="round" />
       {isIn && <path d="M8 2.5v11" stroke="currentColor" strokeLinecap="round" />}
     </svg>
@@ -91,7 +94,7 @@ export default function ZoomButtons({
       aria-label={m.globe_zoom_label()}
       data-label-obstacle
       style={getZoomButtonsStyle(layout, isDetail)}
-      className={`absolute top-(--zoom-buttons-top) right-(--zoom-buttons-right,16px) z-[1] flex gap-2.5 transition-opacity in-[[inert]]:opacity-0 md:top-auto md:flex-col ${getZoomButtonsPlacement(isDetail)}`}
+      className={`absolute top-(--zoom-buttons-top) right-(--zoom-buttons-right,1rem) z-[1] flex gap-2.5 transition-opacity in-[[inert]]:opacity-0 md:top-auto md:flex-col ${getZoomButtonsPlacement(isDetail)}`}
     >
       <button
         type="button"

@@ -39,6 +39,7 @@ import { EARTH_RADIUS_KM } from '@/lib/globe/quakes';
 import { getFeltRingLabel, getFeltRingShortLabel } from '@/lib/i18n/map-labels';
 import { isPhoneViewport } from '@/lib/layout/phone';
 import { getPhoneDetailOverlayStyle, getPhoneFeltLabelPlacement } from '@/lib/layout/phone-detail';
+import { getScaledPx, getUiScale } from '@/lib/layout/ui-scale';
 import { getIsSectionShown, subscribeSectionShown } from '@/lib/section/section-shown-store';
 import { getLocale } from '@/paraglide/runtime';
 
@@ -55,7 +56,7 @@ const EMPTY_EARTHQUAKES: readonly Earthquake[] = [];
 const LABEL_CLASS_NAME =
   'pointer-events-none absolute top-0 left-0 text-label-s whitespace-nowrap uppercase';
 const SCALE_LABEL_CLASS_NAME =
-  'absolute -top-[19px] text-label leading-none font-medium whitespace-nowrap text-foreground uppercase';
+  'absolute -top-[1.1875rem] text-label leading-none font-medium whitespace-nowrap text-foreground uppercase';
 
 type Point = { x: number; y: number };
 type Replay = { id: string; startedAt: number };
@@ -172,23 +173,28 @@ function setLabelPosition(
   transform: string,
 ) {
   if (!label) return;
-  label.style.transform = `translate(${point.x + offsetPx}px, ${point.y}px) ${transform}`;
+  label.style.transform = `translate(${point.x + getScaledPx(offsetPx)}px, ${point.y}px) ${transform}`;
 }
 
 function getLabelSize(element: HTMLElement | null) {
-  return { width: element?.offsetWidth ?? 0, height: element?.offsetHeight ?? 0 };
+  const scale = getUiScale();
+  return {
+    width: (element?.offsetWidth ?? 0) / scale,
+    height: (element?.offsetHeight ?? 0) / scale,
+  };
 }
 
 function setPhoneFeltLabel(label: HTMLElement | null, centre: Point, radiusPx: number) {
   if (!label) return;
+  const scale = getUiScale();
   const { top, isShort } = getPhoneFeltLabelPlacement(
-    centre,
-    radiusPx,
+    { x: centre.x / scale, y: centre.y / scale },
+    radiusPx / scale,
     getLabelSize(label.querySelector<HTMLElement>('[data-felt-full]')),
     getLabelSize(label.querySelector<HTMLElement>('[data-felt-short]')),
   );
   label.toggleAttribute('data-short', isShort);
-  label.style.transform = `translate(${centre.x}px, ${top}px) translateX(-50%)`;
+  label.style.transform = `translate(${centre.x}px, ${top * scale}px) translateX(-50%)`;
 }
 
 function setRings(group: SVGGElement | null, centre: Point, rings: ReplayRing[], strokePx: number) {
@@ -327,7 +333,7 @@ export function MapScaleBar({ rootRef, midRef, endRef }: MapScaleBarProps) {
       data-testid="map-scale-bar"
       data-label-obstacle
       style={getPhoneDetailOverlayStyle(layout)}
-      className="pointer-events-none absolute top-(--scale-bar-top) right-[18px] h-0.5 md:top-auto md:right-14 md:bottom-[238px] short:right-[338px]"
+      className="pointer-events-none absolute top-(--scale-bar-top) right-[1.125rem] h-0.5 md:top-auto md:right-14 md:bottom-[14.875rem] short:right-[21.125rem]"
       aria-hidden="true"
     >
       <svg className="absolute inset-0 size-full overflow-visible">

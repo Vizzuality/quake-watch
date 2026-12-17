@@ -52,6 +52,7 @@ import {
   QUAKE_LAYER_ID,
   QUAKE_SOURCE_ID,
   SEARCH_AREA_SOURCE_ID,
+  getLabelTextSizes,
   getQuakeMapStyle,
   getReplayFilters,
 } from '@/lib/globe/map-style';
@@ -61,6 +62,7 @@ import { getEpicentreRadiusPx } from '@/lib/globe/quakes';
 import { getSearchAreaFeatures } from '@/lib/globe/search-area-ring';
 import { getMapLibreLocale } from '@/lib/i18n/map-labels';
 import { getMapSheetTopStyle } from '@/lib/layout/phone-detail';
+import { getUiScale } from '@/lib/layout/ui-scale';
 import { getIsSectionShown, subscribeSectionShown } from '@/lib/section/section-shown-store';
 import { getLocale } from '@/paraglide/runtime';
 
@@ -358,7 +360,7 @@ export default function GlobeMap({
     const map = new MapLibreMap({
       container: element,
       style: MAP_STYLE_URL,
-      transformStyle: (_previous, next) => getQuakeMapStyle(next, MAP_FONT_URLS),
+      transformStyle: (_previous, next) => getQuakeMapStyle(next, MAP_FONT_URLS, getUiScale()),
       maxPitch: 0,
       dragRotate: false,
       pitchWithRotate: false,
@@ -384,6 +386,7 @@ export default function GlobeMap({
     let isSwallowingTouch = false;
     let releaseRepaints: (() => void) | null = null;
     let labelObstacleKey = '';
+    let labelScale = getUiScale();
 
     function getRadius(globeZoom: number): number {
       return getGlobeFrame(element.clientWidth, element.clientHeight).radius * globeZoom;
@@ -401,6 +404,15 @@ export default function GlobeMap({
       if (key === labelObstacleKey) return;
       labelObstacleKey = key;
       source.setData(data);
+    }
+
+    function syncLabelTextSizes() {
+      const uiScale = getUiScale();
+      if (!isStyleLoaded || uiScale === labelScale) return;
+      labelScale = uiScale;
+      for (const { id, size } of getLabelTextSizes(uiScale)) {
+        map.setLayoutProperty(id, 'text-size', size);
+      }
     }
 
     function setOpacity(view: GlobeView) {
@@ -647,6 +659,7 @@ export default function GlobeMap({
     map.once('style.load', handleStyleLoad);
     map.on('move', syncLabelObstacles);
     map.on('resize', () => setMapNearFarZ(map));
+    map.on('resize', syncLabelTextSizes);
     map.on('resize', syncLabelObstacles);
     map.on('idle', syncLabelObstacles);
     map.on('movestart', handleMoveStart);
@@ -688,7 +701,7 @@ export default function GlobeMap({
     <>
       <div
         ref={containerRef}
-        className="size-full [&_.maplibregl-ctrl-bottom-right]:bottom-[calc(100%-var(--map-sheet-top))]! md:[&_.maplibregl-ctrl-bottom-right]:bottom-0! short:[&_.maplibregl-ctrl-bottom-right]:right-80!"
+        className="size-full [&_.maplibregl-ctrl-attrib]:text-[0.75rem]! [&_.maplibregl-ctrl-attrib]:leading-[1.25rem]! [&_.maplibregl-ctrl-bottom-right]:bottom-[calc(100%-var(--map-sheet-top))]! md:[&_.maplibregl-ctrl-bottom-right]:bottom-0! short:[&_.maplibregl-ctrl-bottom-right]:right-80!"
         style={{
           backgroundColor: MAP_COLORS.background,
           ...getMapSheetTopStyle(phoneLayout, search.quake !== undefined),

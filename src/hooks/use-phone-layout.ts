@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { type PhoneLayout, getPhoneLayout } from '@/lib/layout/phone';
+import { getUiScale } from '@/lib/layout/ui-scale';
 
 let cached: { width: number; height: number; layout: PhoneLayout } | null = null;
 
@@ -10,7 +11,9 @@ function subscribe(listener: () => void): () => void {
 }
 
 function getSnapshot(): PhoneLayout {
-  const { innerWidth: width, innerHeight: height } = window;
+  const scale = getUiScale();
+  const width = window.innerWidth / scale;
+  const height = window.innerHeight / scale;
   if (cached?.width !== width || cached.height !== height) {
     cached = { width, height, layout: getPhoneLayout(width, height) };
   }

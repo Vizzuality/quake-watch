@@ -137,7 +137,7 @@ export function LiveRow() {
         onClick={handleToggle}
         className="group -m-px flex size-11 shrink-0 cursor-pointer items-center justify-center disabled:cursor-default disabled:opacity-50"
       >
-        <span className="flex size-[42px] items-center justify-center rounded-pill border border-foreground text-foreground transition-colors group-hover:border-accent group-hover:text-accent">
+        <span className="flex size-[2.625rem] items-center justify-center rounded-pill border border-foreground text-foreground transition-colors group-hover:border-accent group-hover:text-accent">
           {isPlaying ? <PauseIcon /> : <PlayIcon />}
         </span>
       </button>

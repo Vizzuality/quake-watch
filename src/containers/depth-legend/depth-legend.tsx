@@ -22,7 +22,7 @@ export function DepthLegend() {
       inert={isQuakeSelected}
       data-testid="depth-legend"
       className={cn(
-        'pointer-events-none m-0 mt-3 border-y border-line py-3.5 text-muted uppercase md:mt-0 md:flex md:min-h-0 md:w-[230px] md:flex-1 md:flex-col md:justify-end md:border-y-0 md:py-0 md:transition-[opacity,translate,visibility] md:duration-300 md:ease-out md:[container:legend/size] md:motion-reduce:transition-none',
+        'pointer-events-none m-0 mt-3 border-y border-line py-3.5 text-muted uppercase md:mt-0 md:flex md:min-h-0 md:w-[14.375rem] md:flex-1 md:flex-col md:justify-end md:border-y-0 md:py-0 md:transition-[opacity,translate,visibility] md:duration-300 md:ease-out md:[container:legend/size] md:motion-reduce:transition-none',
         isQuakeSelected && 'md:invisible md:translate-x-6 md:opacity-0',
       )}
     >
@@ -49,20 +49,20 @@ export function DepthLegend() {
         data-testid="depth-legend-column"
         data-ring-obstacle
         data-label-obstacle
-        className="mr-[9px] mb-[26px] hidden min-h-0 flex-col items-end gap-1 self-end md:flex legend-cramped:hidden!"
+        className="mr-[0.5625rem] mb-[1.625rem] hidden min-h-0 flex-col items-end gap-1 self-end md:flex legend-cramped:hidden!"
       >
-        <div className="flex w-[17px] shrink-0 justify-center text-label">
+        <div className="flex w-[1.0625rem] shrink-0 justify-center text-label">
           <span className="rotate-180 [writing-mode:vertical-rl]">{m.col_depth()}</span>
         </div>
-        <div className="flex h-[147px] min-h-10">
+        <div className="flex h-[9.1875rem] min-h-10">
           <div className="flex flex-col items-end justify-between text-label-s">
             <span>{shallowest}</span>
             <span>{deepest}</span>
           </div>
-          <div className="relative w-[21px]">
+          <div className="relative w-[1.3125rem]">
             <div
               data-testid="depth-legend-bar"
-              className="absolute inset-y-0 left-[9.5px] w-[1.5px]"
+              className="absolute inset-y-0 left-[0.59375rem] w-[1.5px]"
               style={{ backgroundImage: DEPTH_BAR_GRADIENT }}
             />
           </div>

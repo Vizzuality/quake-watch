@@ -58,6 +58,7 @@ import type { Earthquake } from '@/lib/earthquakes/types';
 import { getDecimalLabel, getKmLabel } from '@/lib/format';
 import { getDetailSheetOpenTop } from '@/lib/layout/phone-detail';
 import { DETAILS_HEADING_ID } from '@/lib/layout/skip-targets';
+import { getScaledPx } from '@/lib/layout/ui-scale';
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages';
 import { type Locale, getLocale } from '@/paraglide/runtime';
@@ -75,13 +76,13 @@ const SectionNote = lazy(() =>
 const EMPTY_EARTHQUAKES: readonly Earthquake[] = [];
 const PILL_BASE_CLASS_NAME =
   'pointer-events-auto flex cursor-pointer items-center gap-2 rounded-pill border leading-[1.2] font-medium tracking-[0.2em] text-foreground uppercase hover:border-accent disabled:cursor-default disabled:opacity-40 disabled:hover:border-muted';
-const PILL_CLASS_NAME = `${PILL_BASE_CLASS_NAME} border-muted text-[9.5px]`;
+const PILL_CLASS_NAME = `${PILL_BASE_CLASS_NAME} border-muted text-[0.59375rem]`;
 const CIRCLE_HIT_CLASS_NAME =
-  'relative before:absolute before:-inset-[6px] md:static md:before:hidden';
+  'relative before:absolute before:-inset-[0.375rem] md:static md:before:hidden';
 const PREVIOUS_HIT_CLASS_NAME =
-  'relative before:absolute before:-inset-y-[6px] before:-right-[3px] before:-left-[9px] md:static md:before:hidden';
+  'relative before:absolute before:-inset-y-[0.375rem] before:-right-[0.1875rem] before:-left-[0.5625rem] md:static md:before:hidden';
 const ROW_HIT_CLASS_NAME =
-  'before:absolute before:inset-x-0 before:-inset-y-[7px] md:before:hidden';
+  'before:absolute before:inset-x-0 before:-inset-y-[0.4375rem] md:before:hidden';
 const DETAIL_GRID_CLASS_NAME = 'grid-cols-2 gap-x-5 gap-y-3 md:grid md:gap-x-8 md:gap-y-4';
 const DEPTH_GRADIENT = `linear-gradient(90deg, var(--color-depth-0) 0%, var(--color-depth-70) ${(70 / DEPTH_SCALE_KM) * 100}%, var(--color-depth-300) ${(300 / DEPTH_SCALE_KM) * 100}%, var(--color-depth-700) 100%)`;
 
@@ -208,7 +209,7 @@ function DepthScale({ depthKm, locale }: { depthKm: number; locale: Locale }) {
           style={{ backgroundImage: DEPTH_GRADIENT, clipPath: `inset(0 ${100 - percent}% 0 0)` }}
         />
         <span
-          className="absolute top-1.25 size-[10.36px] -translate-x-1/2 rounded-full"
+          className="absolute top-1.25 size-[0.6475rem] -translate-x-1/2 rounded-full"
           style={{ left: `${percent}%`, backgroundColor: getDepthColor(depthKm) }}
         />
       </div>
@@ -282,7 +283,7 @@ function EarthquakeFacts({
             </dt>
             <dd
               data-testid="depth-row"
-              className="grid grid-cols-[96px_minmax(0,1fr)] gap-[18px] md:grid-cols-[86px_minmax(0,310px)] md:gap-6"
+              className="grid grid-cols-[6rem_minmax(0,1fr)] gap-[1.125rem] md:grid-cols-[5.375rem_minmax(0,19.375rem)] md:gap-6"
             >
               <span className="text-value whitespace-nowrap">{getKmLabel(depthKm, locale)}</span>
               <DepthScale depthKm={depthKm} locale={locale} />
@@ -412,7 +413,7 @@ function WavePauseButton() {
       type="button"
       aria-label={isPaused ? m.details_wave_play() : m.details_wave_pause()}
       onClick={() => setWavePaused(!isPaused)}
-      className={`${PILL_BASE_CLASS_NAME} relative size-8 justify-center border-foreground before:absolute before:-inset-[7px] md:size-[34px] md:border-muted md:before:hidden`}
+      className={`${PILL_BASE_CLASS_NAME} relative size-8 justify-center border-foreground before:absolute before:-inset-[0.4375rem] md:size-[2.125rem] md:border-muted md:before:hidden`}
     >
       {isPaused ? <PlayIcon /> : <PauseIcon />}
     </button>
@@ -451,7 +452,7 @@ function PanelNavigation({
   }, [isAtStart, isAtEnd]);
 
   return (
-    <div className="absolute top-[50px] right-4 left-[max(1rem,env(safe-area-inset-left))] flex items-center gap-2 md:top-13.5 md:right-14 md:left-79 md:gap-7 short:right-84">
+    <div className="absolute top-[3.125rem] right-4 left-[max(1rem,env(safe-area-inset-left))] flex items-center gap-2 md:top-13.5 md:right-14 md:left-79 md:gap-7 short:right-84">
       <button
         type="button"
         data-label-obstacle
@@ -577,7 +578,7 @@ export default function EarthquakePanel({ quake }: { quake: string }) {
                 type="button"
                 disabled={position === null}
                 onClick={() => requestWaveReplay(earthquake.id)}
-                className={`${PILL_BASE_CLASS_NAME} ${ROW_HIT_CLASS_NAME} relative h-8 border-foreground px-3 text-button md:h-auto md:border-muted md:px-4 md:py-2.5 md:text-[9.5px]`}
+                className={`${PILL_BASE_CLASS_NAME} ${ROW_HIT_CLASS_NAME} relative h-8 border-foreground px-3 text-button md:h-auto md:border-muted md:px-4 md:py-2.5 md:text-[0.59375rem]`}
               >
                 <PlayIcon />
                 <span aria-hidden="true" className="md:hidden">
@@ -588,7 +589,7 @@ export default function EarthquakePanel({ quake }: { quake: string }) {
               <WavePauseButton />
             </>
           ) : (
-            <p className="flex h-8 items-center text-button leading-[1.2] font-medium tracking-[0.2em] text-muted uppercase md:text-[9.5px]">
+            <p className="flex h-8 items-center text-button leading-[1.2] font-medium tracking-[0.2em] text-muted uppercase md:text-[0.59375rem]">
               <span aria-hidden="true" className="md:hidden">
                 {m.details_wave_not_felt_short()}
               </span>
@@ -601,15 +602,15 @@ export default function EarthquakePanel({ quake }: { quake: string }) {
       <BottomSheet
         isOpen={isSheetOpen}
         onOpenChange={setIsSheetOpen}
-        collapsedTop={layout?.detailSheetTop}
-        expandedTop={layout ? getDetailSheetOpenTop(layout) : undefined}
+        collapsedTop={layout ? getScaledPx(layout.detailSheetTop) : undefined}
+        expandedTop={layout ? getScaledPx(getDetailSheetOpenTop(layout)) : undefined}
         handleLabels={{ open: m.details_more(), close: m.details_less() }}
         bodyRef={sheetBodyRef}
         className="pointer-events-auto"
       >
         <div
           data-label-obstacle
-          className="pointer-events-auto md:absolute md:top-35 md:left-14 md:max-h-[calc(100%-156px)] md:w-105 md:overflow-y-auto"
+          className="pointer-events-auto md:absolute md:top-35 md:left-14 md:max-h-[calc(100%-9.75rem)] md:w-105 md:overflow-y-auto"
         >
           {state === 'ready' && earthquake && (
             <EarthquakeFacts

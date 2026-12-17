@@ -21,6 +21,7 @@ import {
   getPhoneStripLabelLeft,
   getPhoneTickLabelsShown,
 } from '@/lib/layout/phone-detail';
+import { getRem, getScaledPx, getUiScale } from '@/lib/layout/ui-scale';
 import { cn } from '@/lib/utils';
 import { getLocale } from '@/paraglide/runtime';
 
@@ -46,12 +47,12 @@ function getPercent(fraction: number): string {
 function getQuakeLabelStyle({ selected, isLabelAtEnd }: AreaStripLayout) {
   const offset = isLabelAtEnd ? -STRIP_LOOK.labelGapPx : STRIP_LOOK.labelGapPx;
   const transform = isLabelAtEnd ? 'translateX(-100%)' : undefined;
-  return { left: `calc(${getPercent(selected.x)} + ${offset}px)`, transform };
+  return { left: `calc(${getPercent(selected.x)} + ${getRem(offset)})`, transform };
 }
 
 function getQuakeLabelPlacement(strip: AreaStripLayout, phone: PhonePlacement | null) {
   if (phone === null) return getQuakeLabelStyle(strip);
-  return { left: phone.labelLeft };
+  return { left: getScaledPx(phone.labelLeft) };
 }
 
 function isTickLabelHidden(phone: PhonePlacement | null, index: number): boolean {
@@ -97,12 +98,17 @@ export function AreaStrip() {
       return;
     }
     const measure = () => {
-      const width = figure.clientWidth;
+      const scale = getUiScale();
+      const width = figure.clientWidth / scale;
       const tickWidths = [...figure.querySelectorAll<HTMLElement>('[data-strip-tick]')].map(
-        (tick) => tick.getBoundingClientRect().width,
+        (tick) => tick.getBoundingClientRect().width / scale,
       );
       setPhonePlacement({
-        labelLeft: getPhoneStripLabelLeft(layout.strip.selected.x, width, label.offsetWidth),
+        labelLeft: getPhoneStripLabelLeft(
+          layout.strip.selected.x,
+          width,
+          label.offsetWidth / scale,
+        ),
         ticksShown: getPhoneTickLabelsShown(
           layout.ticks.map((tick) => tick.x),
           width,
@@ -129,17 +135,17 @@ export function AreaStrip() {
       data-testid="area-strip"
       data-label-obstacle
       style={getPhoneDetailOverlayStyle(phoneLayout)}
-      className="pointer-events-none absolute top-(--area-strip-top) right-[22px] left-[22px] block h-[111px] md:top-auto md:right-14 md:bottom-[57.55px] md:left-140 md:hidden lg:block short:right-[342px]"
+      className="pointer-events-none absolute top-(--area-strip-top) right-[1.375rem] left-[1.375rem] block h-[6.9375rem] md:top-auto md:right-14 md:bottom-[3.596875rem] md:left-140 md:hidden lg:block short:right-[21.375rem]"
     >
       <svg className="absolute inset-0 size-full overflow-visible" aria-hidden="true">
-        <line x1="0" x2="100%" y1={axisY} y2={axisY} className="stroke-line-tick" />
+        <line x1="0" x2="100%" y1={getRem(axisY)} y2={getRem(axisY)} className="stroke-line-tick" />
         {ticks.map((tick) => (
           <line
             key={tick.time}
             x1={getPercent(tick.x)}
             x2={getPercent(tick.x)}
-            y1={STRIP_LOOK.tickTopY}
-            y2={STRIP_LOOK.tickBottomY}
+            y1={getRem(STRIP_LOOK.tickTopY)}
+            y2={getRem(STRIP_LOOK.tickBottomY)}
             stroke={MAP_COLORS.muted}
           />
         ))}
@@ -148,23 +154,28 @@ export function AreaStrip() {
             key={dot.id}
             data-testid="area-strip-dot"
             cx={getPercent(dot.x)}
-            cy={axisY}
-            r={dot.radius}
+            cy={getRem(axisY)}
+            r={getRem(dot.radius)}
             className="fill-line-tick"
           />
         ))}
         <line
           x1={selectedX}
           x2={selectedX}
-          y1={STRIP_LOOK.stemTopY}
-          y2={axisY - strip.selected.radius - stemGapPx}
+          y1={getRem(STRIP_LOOK.stemTopY)}
+          y2={getRem(axisY - strip.selected.radius - stemGapPx)}
           className="stroke-foreground"
         />
-        <circle cx={selectedX} cy={axisY} r={strip.selected.radius} className="fill-accent" />
         <circle
           cx={selectedX}
-          cy={axisY}
-          r={strip.selected.radius + ringGapPx}
+          cy={getRem(axisY)}
+          r={getRem(strip.selected.radius)}
+          className="fill-accent"
+        />
+        <circle
+          cx={selectedX}
+          cy={getRem(axisY)}
+          r={getRem(strip.selected.radius + ringGapPx)}
           className="fill-none stroke-foreground"
         />
       </svg>
@@ -185,12 +196,12 @@ export function AreaStrip() {
             '-translate-x-1/2 text-muted',
             isTickLabelHidden(phonePlacement, index) && 'invisible',
           )}
-          style={{ left: getPercent(tick.x), top: STRIP_LOOK.tickLabelY }}
+          style={{ left: getPercent(tick.x), top: getRem(STRIP_LOOK.tickLabelY) }}
         >
           {getStripTickLabel(tick, locale)}
         </span>
       ))}
-      <figcaption className="absolute right-0 bottom-0 left-0 pr-4 text-label-s text-muted uppercase md:top-[100px] md:right-auto md:bottom-auto md:pr-0 md:whitespace-nowrap">
+      <figcaption className="absolute right-0 bottom-0 left-0 pr-4 text-label-s text-muted uppercase md:top-[6.25rem] md:right-auto md:bottom-auto md:pr-0 md:whitespace-nowrap">
         {getAreaCaption({ interval, from, to }, area.length, locale)}
       </figcaption>
     </figure>

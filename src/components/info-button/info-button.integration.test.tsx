@@ -105,4 +105,20 @@ describe('InfoLabel', () => {
     expect(style.lineHeight).toBe('16.8px');
     expect(style.backdropFilter).toBe('blur(50px)');
   });
+
+  it('opens above its label when there is no room below', async () => {
+    const screen = await render(
+      <div className="fixed bottom-4 left-10">
+        <InfoLabel label="Source" info={INFO} className="text-label" />
+      </div>,
+    );
+    const button = screen.getByRole('button', { name: 'More about Source' });
+
+    await userEvent.hover(button);
+    await expect.element(screen.getByRole('tooltip')).toBeVisible();
+    const row = button.element().parentElement as HTMLElement;
+    const tooltip = screen.getByRole('tooltip').element().getBoundingClientRect();
+    expect(row.getBoundingClientRect().top - tooltip.bottom).toBeCloseTo(8, 1);
+    expect(tooltip.top).toBeGreaterThanOrEqual(8);
+  });
 });

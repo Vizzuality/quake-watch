@@ -1,12 +1,12 @@
 import { TIME_RING_LOOK } from '@/lib/earthquakes/time-ring';
-import { PHONE_RING_RATIO, getPhoneLayout, isPhoneViewport } from '@/lib/layout/phone';
+import { PHONE_RING_RATIO, getPhoneLayoutPx, isPhoneViewport } from '@/lib/layout/phone';
 
 type GlobeFrame = { cx: number; cy: number; radius: number; scale: number };
 
 const BOARD_FRAME = { width: 1440, height: 900, cx: 720, cy: 462, radius: 330 } as const;
 
 function getPhoneFrame(width: number, height: number): GlobeFrame {
-  const { globe } = getPhoneLayout(width, height);
+  const { globe } = getPhoneLayoutPx(width, height);
   return { ...globe, scale: (globe.radius * PHONE_RING_RATIO) / TIME_RING_LOOK.radius };
 }
 

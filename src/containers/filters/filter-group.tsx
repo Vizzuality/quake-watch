@@ -25,19 +25,19 @@ export function FilterGroup<T extends string | number>({
   const labelId = `${id}-label`;
 
   return (
-    <div className="flex flex-col gap-0.5 border-t border-line pt-3.5 pb-0.5 md:gap-[9px] md:py-4">
+    <div className="flex flex-col gap-0.5 border-t border-line pt-3.5 pb-0.5 md:gap-[0.5625rem] md:py-4">
       <div className="flex h-4 items-center">
         <InfoLabel
           label={label}
           info={info}
           labelId={labelId}
-          className="text-[9.5px] leading-[1.2] font-medium tracking-[0.2em] text-muted uppercase"
+          className="text-[0.59375rem] leading-[1.2] font-medium tracking-[0.2em] text-muted uppercase"
         />
       </div>
       <div
         role="radiogroup"
         aria-labelledby={labelId}
-        className="flex flex-wrap gap-x-3 md:min-h-[17px] md:items-start md:gap-x-[14px] md:gap-y-2"
+        className="flex flex-wrap gap-x-3 md:min-h-[1.0625rem] md:items-start md:gap-x-[0.875rem] md:gap-y-2"
       >
         {options.map((option) => (
           <label
@@ -51,7 +51,7 @@ export function FilterGroup<T extends string | number>({
               checked={option.value === value}
               onChange={() => onChange(option.value)}
             />
-            <span className="block border-b border-transparent pb-[3px] text-[10.5px] leading-[1.2] font-medium tracking-[0.2em] whitespace-nowrap text-muted uppercase transition-colors peer-checked:border-foreground peer-checked:text-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-accent hover:text-accent">
+            <span className="block border-b border-transparent pb-[0.1875rem] text-[0.65625rem] leading-[1.2] font-medium tracking-[0.2em] whitespace-nowrap text-muted uppercase transition-colors peer-checked:border-foreground peer-checked:text-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-accent hover:text-accent">
               {option.label}
             </span>
           </label>
