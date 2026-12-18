@@ -7,7 +7,7 @@ import viteReact from '@vitejs/plugin-react';
 import { nitro } from 'nitro/vite';
 import { defineConfig } from 'vite';
 
-import { paraglideOptions } from './paraglide.config';
+import { paraglideOptions } from './paraglide.config.ts';
 
 export default defineConfig({
   server: { port: 3000 },

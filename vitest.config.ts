@@ -3,7 +3,7 @@ import path from 'node:path';
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { defineConfig } from 'vitest/config';
 
-import { paraglideOptions } from './paraglide.config';
+import { paraglideOptions } from './paraglide.config.ts';
 
 export default defineConfig({
   plugins: [paraglideVitePlugin(paraglideOptions)],
