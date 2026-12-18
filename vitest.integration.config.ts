@@ -6,7 +6,7 @@ import viteReact from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
 import { configDefaults, defineConfig } from 'vitest/config';
 
-import { paraglideOptions } from './paraglide.config';
+import { paraglideOptions } from './paraglide.config.ts';
 
 const LARGE_TEXT_TESTS = 'src/**/*.large-text.integration.test.tsx';
 const contextOptions = { timezoneId: 'UTC', locale: 'en-US' };
